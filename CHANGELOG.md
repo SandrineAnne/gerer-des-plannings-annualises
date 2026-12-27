@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.3.2 — 2026-12-27
+- Les horaires se lisent en entier sur les petits écrans : « 13h30-20h30 » était coupé sous 1 340 points de large.
+
 ## 0.3.1 — 2026-12-27
 Première version publique.
 - Le bandeau n'est plus coupé sur les écrans de 1 190 à 1 380 points de large.

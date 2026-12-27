@@ -71,10 +71,12 @@ def parcours(p, nom):
     pg.evaluate('window.print=function(){}'); pdf = lambda e: nom == 'chromium' and pg.pdf(path=str(SORTIE / f'{e}.pdf'), prefer_css_page_size=True, print_background=True)
     for e in ['semaine', 'annee']: pg.click(f'[data-cle=nav{e}]'); pg.click('[data-cle=imp]'); pdf(e)
     pg.click('[data-cle=navsemaine]'); pg.click('[data-cle=sgjour]'); pg.click('[data-cle=imp]'); pdf('jour')
-    # le bandeau n'est coupé sur aucun écran d'ordinateur
-    for l in (1190, 1280, 1366, 1440, 1920):
+    # ni le bandeau ni un horaire ne sont coupés, du téléphone au grand écran
+    pg.click('[data-cle=navsemaine]'); pg.click('[data-cle=sgsemaine]')
+    for l in (390, 800, 1000, 1190, 1240, 1280, 1300, 1366, 1440, 1920):
         pg.set_viewport_size({'width': l, 'height': 800})
-        for z in ('#services', '#nav'): assert pg.evaluate('z => { const e = document.querySelector(z); return e.scrollWidth <= e.clientWidth + 1; }', z), (l, z)
+        assert not pg.evaluate("() => [...document.querySelectorAll('.grille button.case')].filter(e => [...e.querySelectorAll('span, s')].some(x => x.getBoundingClientRect().right > e.getBoundingClientRect().right + .5)).length"), l
+        for z in ('#services', '#nav') if l > 1180 else (): assert pg.evaluate('z => { const e = document.querySelector(z); return e.scrollWidth <= e.clientWidth + 1; }', z), (l, z)
     # téléphone
     pg.set_viewport_size({'width': 390, 'height': 800})
     for i in range(3):
