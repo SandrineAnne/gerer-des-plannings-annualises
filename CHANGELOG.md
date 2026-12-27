@@ -1,0 +1,17 @@
+# Journal des versions
+
+## 0.3.1 — 2026-12-27
+Première version publique.
+- Le bandeau n'est plus coupé sur les écrans de 1 190 à 1 380 points de large.
+- Un lien pour signaler un défaut, en bas de l'outil.
+
+## 0.3.0 — 2026-12-27
+- La fiche de chaque personne : heures faites et à faire, calcul ligne par ligne, repos vérifiés, changements depuis la remise du planning.
+- La journée heure par heure, la création d'un planning en quatre étapes, les agents désignés par un numéro ou un prénom.
+
+## 0.2.0 — 2026-12-27
+- Les règles corrigées d'après les textes : absence au forfait, pause de 20 minutes, moyenne sur 12 semaines, jours de fractionnement.
+- Trois statuts : fonctionnaire, contractuel public, droit privé.
+
+## 0.1.0 — 2026-12-27
+- Premier prototype : semaine, année, semaines types, remplacements, export Excel.

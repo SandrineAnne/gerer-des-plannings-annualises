@@ -1,0 +1,6 @@
+# Un vrai planning n'a rien à faire ici
+*.json
+*.xlsx
+__pycache__/
+node_modules/
+.DS_Store

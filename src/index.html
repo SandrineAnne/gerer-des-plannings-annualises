@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Planning 1607 : gérer des plannings annualisés</title>
+<meta name="description" content="Répartir les 1 607 heures d’une équipe sur l’année, voir qui manque, qui peut remplacer, et remettre à chacun une fiche qu’il comprend. Gratuit, sans installation, rien n’est envoyé.">
+<link rel="stylesheet" href="prise-en-main/prise-en-main.css">
+<link rel="stylesheet" href="ecran/style.css">
+<style id="page">@page{size:A4 landscape;margin:9mm}</style>
+</head>
+<body>
+<header class="bandeau">
+  <div class="rang">
+  <div class="marque"><span class="flot" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Planning 1607</span></div>
+  <div id="services" class="services" role="group" aria-label="Service affiché" data-tuto="services"></div>
+  <div id="outils" class="outils">
+    <button type="button" id="b-annuler"><span>Annuler</span></button>
+    <button type="button" id="b-ouvrir"><span>Ouvrir</span></button>
+    <button type="button" id="b-enregistrer" data-tuto="enregistrer"><span>Enregistrer</span></button>
+    <button type="button" id="b-excel"><span>Excel</span></button>
+  </div>
+  </div>
+  <div class="rang bas">
+    <nav id="nav" class="onglet-nav" aria-label="Écrans"></nav>
+    <p id="demo" class="demo" hidden></p>
+  </div>
+</header>
+<main id="ecran"></main>
+<div id="ancres" hidden></div>
+<div id="messages" class="messages" aria-live="polite"></div>
+<input type="file" id="fichier" accept=".json,application/json" hidden aria-label="Ouvrir une sauvegarde">
+<div id="impression"></div>
+<p id="trace" class="impr"></p>
+<footer class="pied">
+  <span>Planning 1607, version <span id="version">0.3.0</span>. Prototype : aucune donnée n’est envoyée hors du poste.</span>
+  <a href="https://github.com/SandrineAnne/gerer-des-plannings-annualises/issues" target="_blank" rel="noopener">Un défaut, une idée ? Le dire ici</a>
+  <details>
+    <summary>Accessibilité : non conforme</summary>
+    <p>Cet outil n’a pas fait l’objet d’un audit d’accessibilité : il est donc déclaré non conforme. Il a été conçu pour être utilisable au clavier et avec un lecteur d’écran. Une difficulté se signale sur la <a href="https://github.com/SandrineAnne/gerer-des-plannings-annualises/issues" target="_blank" rel="noopener">page de l’outil</a>.</p>
+  </details>
+</footer>
+<script>var APP_VERSION = '0.3.0';</script>
+<script src="coeur/regles.js"></script>
+<script src="coeur/fichier.js"></script>
+<script src="coeur/demo.js"></script>
+<script src="prise-en-main/prise-en-main.js"></script>
+<script src="ecran/outils.js"></script>
+<script src="ecran/equipe.js"></script>
+<script src="ecran/semaine.js"></script>
+<script src="ecran/jour.js"></script>
+<script src="ecran/annee.js"></script>
+<script src="ecran/fiche.js"></script>
+<script src="ecran/reglages.js"></script>
+<script src="ecran/depart.js"></script>
+<script src="ecran/app.js"></script>
+</body>
+</html>
