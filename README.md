@@ -9,6 +9,8 @@
 > **Prototype à essayer.** Aucune équipe ne s'en est encore servie pour de vrai, et aucun juriste n'a relu ses règles. Avant de s'y fier : comparer un mois déjà passé avec le tableur actuel.
 >
 > Un défaut, une idée ? [Le dire ici](https://github.com/SandrineAnne/gerer-des-plannings-annualises/issues).
+>
+> **DSI, OPSN, intercommunalité ?** [L'installer chez soi, ou le refaire à son nom](https://sandrineanne.github.io/reprendre/#planning-1607).
 
 Il s'appelle **Planning 1607**. Il est né de la question d'une intercommunalité : comment tenir les plannings de la piscine et de l'office de tourisme sans se perdre dans Excel ? Il est gratuit et libre.
 
