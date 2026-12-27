@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.3.4 — 2026-12-27
+- Le lien pour signaler un défaut dit qu'il faut un compte GitHub gratuit. Un court formulaire guide le message.
+
 ## 0.3.3 — 2026-12-27
 - L'outil dit quand les textes ont été relus. Au bout d'un an sans relecture, il le signale sur chaque écran.
 - « Signaler un problème » et « Voir la dernière version » mènent à cette page.
