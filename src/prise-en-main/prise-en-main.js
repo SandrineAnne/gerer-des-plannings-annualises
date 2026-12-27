@@ -260,7 +260,7 @@
 
   /* ---------- 4. guide complet ---------- */
   function chapitres() {
-    const apropos = ['À propos', 'Version, référent et confidentialité',
+    const apropos = ['À propos', C.referent ? 'Version, référent et confidentialité' : 'Version et confidentialité',
       '<p><b>' + esc(C.nom) + '</b>, version ' + esc(C.version) + '.</p>' +
       (C.referent ? '<p>Référent : ' + esc(C.referent) + (C.suppleant ? ' · suppléant : ' + esc(C.suppleant) : '') + '.</p>' : '') +
       (C.confidentialite ? '<div class="pem-encadre">' + C.confidentialite + '</div>' : '') +
@@ -385,7 +385,7 @@
   function nouveautesHtml() { const h = (C.nouveautes || {})[mineure(C.version)]; return h ? '<p>Nouveautés de cette version :</p>' + h : ''; }
   function entreesIntegrees() {
     const contact = (C.referent ? '<p>Référent : <b>' + esc(C.referent) + '</b>' + (C.suppleant ? ', suppléant : ' + esc(C.suppleant) : '') + '.</p>' : '') +
-      (urlSure(C.signalement) ? '<p><a href="' + urlSure(C.signalement) + '" target="_blank" rel="noopener noreferrer">Signaler un problème ou proposer une idée</a> : le référent est prévenu.</p>' : '');
+      (urlSure(C.signalement) ? '<p><a href="' + urlSure(C.signalement) + '" target="_blank" rel="noopener noreferrer">Signaler un problème ou proposer une idée</a>' + (C.referent ? ' : le référent est prévenu' : '') + '.</p>' : '');
     const date = new Date(C.dateVersion || '');
     return [
       { titre: 'Faire la visite guidée', variantes: ['par où commencer', 'découvrir l’outil', 'tutoriel', 'je débute', 'comment ça marche', 'première utilisation'],

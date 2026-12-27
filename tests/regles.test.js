@@ -239,3 +239,8 @@ test('RG-28 : un prénom ou un numéro, jamais de nom de famille', () => {
   assert.deepEqual([C.prenomSeul('DUPONT Marie'), C.prenomSeul('Marie DUPONT', true), C.prenomSeul('Marie Dupont'), C.prenomSeul('Dupont Marie', true), C.prenomSeul('Agent 4')], ['Marie', 'Marie', 'Marie', 'Marie', 'Agent 4']);
   assert.equal(C.nomUnique('Marie', [{ nom: 'marie' }, { nom: 'Marie 2' }]), 'Marie 3');
 });
+
+test('La date de relecture des textes est la même dans l’outil, dans les règles et dans la présentation', () => {
+  const lire = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8'), d = C.dateDe(C.jourDe(C.TEXTES_LUS_LE)), dite = d.getUTCDate() + ' ' + C.MOIS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  for (const f of ['REGLES.md', 'README.md']) assert.ok(lire(f).includes(dite), f + ' : ' + dite);
+});

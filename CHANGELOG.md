@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.3.3 — 2026-12-27
+- L'outil dit quand les textes ont été relus. Au bout d'un an sans relecture, il le signale sur chaque écran.
+- « Signaler un problème » et « Voir la dernière version » mènent à cette page.
+
 ## 0.3.2 — 2026-12-27
 - Les horaires se lisent en entier sur les petits écrans : « 13h30-20h30 » était coupé sous 1 340 points de large.
 

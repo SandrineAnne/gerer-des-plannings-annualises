@@ -433,7 +433,7 @@ input[type=number]{width:92px}::placeholder{color:#566F75;opacity:1}
 .f-corps>p.manque{font-size:16px;font-weight:700}
 .messages{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:400;width:max-content;max-width:calc(100vw - 24px)}
 .msg{display:flex;align-items:center;gap:10px;background:var(--encre);color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 8px 26px rgba(15,47,56,.35)}.msg .lien{color:#9FE0EA}.msg.err{background:#7C1F09}
-.pied{padding:14px 24px 26px;color:var(--discret);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 26px;max-width:1728px;margin:0 auto}.pied p{max-width:70ch;margin-top:6px}.pied a{color:inherit}
+.pied{padding:14px 24px 26px;color:var(--discret);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 26px;max-width:1728px;margin:0 auto}.pied p{max-width:70ch;margin-top:6px}.pied a{color:inherit}.relire{background:#FFF1C9;color:#4A3500;border-radius:10px;padding:11px 16px;margin:0 0 16px}.relire a{color:inherit;font-weight:700}
 
 @media (min-width:720px) and (max-width:1380px){.demo .long{display:none}.rang{column-gap:14px}.rang.bas{padding-left:12px}.services button{padding:7px 9px;gap:6px}.outils button{padding:6px 7px;gap:6px}.outils .pem-btn{margin-left:2px}}
 @media (min-width:720px) and (max-width:1290px){.outils .ic{display:none}.services .ic{display:none}}
@@ -455,7 +455,7 @@ input[type=number]{width:92px}::placeholder{color:#566F75;opacity:1}
 @media print{
   .impr{display:block;font-size:12px;font-weight:700}#trace{font-size:9px;font-weight:400;margin-top:10px;color:var(--discret)}.e-annee .sous{display:none}
   body{font-size:11.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}small{font-size:10px}
-  .bandeau,.actions,.nav .bt,.messages,.pied,.voile,.pem-btn,.ruban,.jours7,.barre-fiche,.invite,.equipe,.petit{display:none!important}
+  .relire,.bandeau,.actions,.nav .bt,.messages,.pied,.voile,.pem-btn,.ruban,.jours7,.barre-fiche,.invite,.equipe,.petit{display:none!important}
   main{padding:0;max-width:none}.defile{overflow:visible}.duo{display:block}.regler{display:none}h1{font-size:19px}h2{font-size:13.5px}h3{font-size:12px}
   .grille{min-width:0!important;border-spacing:2px}.grille thead th,.grille tfoot{position:static!important;box-shadow:none!important}.jr,.auj .jr{padding:0;background:none;color:inherit}.auj .jn{color:inherit}.jn{font-size:14px}.case{height:33px;padding:2px 5px;font-size:10px}.case b{font-size:11px}.grille .nom{width:92px;position:static}.grille .tot{width:52px;font-size:10.5px}.grille .tot:last-child{width:72px}.cpt{font-size:10.5px}button.manque{padding:1px 4px}.manque,.couv>span{font-size:10px}
   .piste{height:28px}.pas-la .bt{border:0;padding:0 6px 0 0;min-height:0}
@@ -499,14 +499,15 @@ input[type=number]{width:92px}::placeholder{color:#566F75;opacity:1}
 <div id="impression"></div>
 <p id="trace" class="impr"></p>
 <footer class="pied">
-  <span>Planning 1607, version <span id="version">0.3.2</span>. Prototype : aucune donnée n’est envoyée hors du poste.</span>
+  <span>Planning 1607, version <span id="version">0.3.3</span>. Prototype : aucune donnée n’est envoyée hors du poste.</span>
+  <span>Textes relus sur Légifrance le <span id="relu"></span>.</span>
   <a href="https://github.com/SandrineAnne/gerer-des-plannings-annualises/issues" target="_blank" rel="noopener">Un défaut, une idée ? Le dire ici</a>
   <details>
     <summary>Accessibilité : non conforme</summary>
     <p>Cet outil n’a pas fait l’objet d’un audit d’accessibilité : il est donc déclaré non conforme. Il a été conçu pour être utilisable au clavier et avec un lecteur d’écran. Une difficulté se signale sur la <a href="https://github.com/SandrineAnne/gerer-des-plannings-annualises/issues" target="_blank" rel="noopener">page de l’outil</a>.</p>
   </details>
 </footer>
-<script>var APP_VERSION = '0.3.2';</script>
+<script>var APP_VERSION = '0.3.3';</script>
 <script>
 /* Planning 1607 — cœur métier.
    Aucun écran, aucun fichier, aucun réseau : seulement les règles de la SPEC (RG-01 à RG-14).
@@ -524,7 +525,8 @@ input[type=number]{width:92px}::placeholder{color:#566F75;opacity:1}
 
   /* Seuils nationaux de départ : décret n° 2000-815 du 25 août 2000, art. 1 et 3, rendus applicables
      aux agents territoriaux par le décret n° 2001-623. Modifiables dans les réglages.
-     Vérifié sur Légifrance le 27/12/2026 ; à revérifier, valable jusqu'au : 2027-12-31 */
+     La date ci-dessous est lue par l'outil, qui prévient au bout d'un an, et par le robot de fraîcheur. */
+  var TEXTES_LUS_LE = '2026-12-27';
   var SEUILS = {
     annuel: 1607, jourMax: 10, amplitude: 12, repos: 11, semaineMax: 48,
     moyenne: 44, moyenneSemaines: 12, reposHebdo: 35, pauseApres: 6, tolerance: 15,
@@ -978,7 +980,7 @@ input[type=number]{width:92px}::placeholder{color:#566F75;opacity:1}
   }
 
   return {
-    JOURS: JOURS, MOIS: MOIS, SEUILS: SEUILS, STATUTS: STATUTS, option: option, joursFractionnement: joursFractionnement, heuresNuit: heuresNuit, journeeMoyenne: journeeMoyenne, PAS: PAS,
+    JOURS: JOURS, MOIS: MOIS, SEUILS: SEUILS, TEXTES_LUS_LE: TEXTES_LUS_LE, STATUTS: STATUTS, option: option, joursFractionnement: joursFractionnement, heuresNuit: heuresNuit, journeeMoyenne: journeeMoyenne, PAS: PAS,
     jourDe: jourDe, isoDe: isoDe, dateDe: dateDe, jourSemaine: jourSemaine, lundiDe: lundiDe, anneeDe: anneeDe, semainesDe: semainesDe, feries: feries,
     heure: heure, duree: duree, lirePlages: lirePlages, ecrirePlages: ecrirePlages, parId: parId,
     heuresCreneau: heuresCreneau, debutDe: debutDe, finDe: finDe, typeDeSemaine: typeDeSemaine, affectation: affectation,
@@ -1403,7 +1405,7 @@ input[type=number]{width:92px}::placeholder{color:#566F75;opacity:1}
 
   /* ---------- 4. guide complet ---------- */
   function chapitres() {
-    const apropos = ['À propos', 'Version, référent et confidentialité',
+    const apropos = ['À propos', C.referent ? 'Version, référent et confidentialité' : 'Version et confidentialité',
       '<p><b>' + esc(C.nom) + '</b>, version ' + esc(C.version) + '.</p>' +
       (C.referent ? '<p>Référent : ' + esc(C.referent) + (C.suppleant ? ' · suppléant : ' + esc(C.suppleant) : '') + '.</p>' : '') +
       (C.confidentialite ? '<div class="pem-encadre">' + C.confidentialite + '</div>' : '') +
@@ -1528,7 +1530,7 @@ input[type=number]{width:92px}::placeholder{color:#566F75;opacity:1}
   function nouveautesHtml() { const h = (C.nouveautes || {})[mineure(C.version)]; return h ? '<p>Nouveautés de cette version :</p>' + h : ''; }
   function entreesIntegrees() {
     const contact = (C.referent ? '<p>Référent : <b>' + esc(C.referent) + '</b>' + (C.suppleant ? ', suppléant : ' + esc(C.suppleant) : '') + '.</p>' : '') +
-      (urlSure(C.signalement) ? '<p><a href="' + urlSure(C.signalement) + '" target="_blank" rel="noopener noreferrer">Signaler un problème ou proposer une idée</a> : le référent est prévenu.</p>' : '');
+      (urlSure(C.signalement) ? '<p><a href="' + urlSure(C.signalement) + '" target="_blank" rel="noopener noreferrer">Signaler un problème ou proposer une idée</a>' + (C.referent ? ' : le référent est prévenu' : '') + '.</p>' : '');
     const date = new Date(C.dateVersion || '');
     return [
       { titre: 'Faire la visite guidée', variantes: ['par où commencer', 'découvrir l’outil', 'tutoriel', 'je débute', 'comment ça marche', 'première utilisation'],
@@ -2757,10 +2759,18 @@ input[type=number]{width:92px}::placeholder{color:#566F75;opacity:1}
     var demo = document.getElementById('demo'); demo.textContent = '';
     if (P.etat.demo) { demo.appendChild(h('span', {}, 'Démonstration, tout est inventé. ', h('span.long', {}, 'L’outil fait comme si on était le ' + P.jourMois(C.jourDe(P.etat.demo), true) + '.'))); if (P.vue.ecran !== 'depart') demo.appendChild(h('button.lien', { type: 'button', 'data-cle': 'demarrer', onclick: P.demarrer }, 'Créer un planning')); }
     demo.hidden = !P.etat.demo;
+    relecture(main);
     document.title = P.service().nom + ', ' + (ECRANS.filter(function (e) { return e[0] === P.vue.ecran; })[0] || ['', 'Créer un planning'])[1].toLowerCase() + ' | Planning 1607';
     Array.prototype.forEach.call(document.querySelectorAll('[data-defile]'), function (x) { var k = x.getAttribute('data-defile'); if (pos[k]) x.scrollLeft = pos[k]; });
     if (actif) P.focus(actif);
   };
+
+  /* Les textes changent : un an après leur dernière lecture, l'outil le dit sur chaque écran. La vraie date compte, même dans la démonstration. */
+  var LU = C.jourDe(C.TEXTES_LUS_LE); document.getElementById('relu').textContent = P.jourMois(LU, true);
+  function relecture(main) {
+    var d = new Date(), age = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - LU; if (age <= 365) return;
+    main.insertBefore(h('p.relire', { role: 'status' }, h('b', {}, 'Les textes n’ont pas été relus depuis plus d’un an.'), ' Dernière lecture : ' + P.jourMois(LU, true) + '. Comparer les seuils aux textes avant de s’y fier. ', h('a', { href: 'https://github.com/SandrineAnne/gerer-des-plannings-annualises/blob/main/REGLES.md', target: '_blank', rel: 'noopener' }, 'Voir les règles et leurs textes')), main.firstChild);
+  }
 
   /* Rien n'est gardé tout seul : le bouton dit combien de changements seraient perdus. */
   function dire() { var e = document.getElementById('b-enregistrer'); e.classList.toggle('sale', P.sale > 0); e.querySelector('span').textContent = P.sale ? 'Enregistrer (' + P.sale + ')' : 'Enregistrer'; e.title = P.sale ? P.pluriel(P.sale, 'changement pas encore enregistré', 'changements pas encore enregistrés') : 'Tout est enregistré'; }
@@ -2798,7 +2808,7 @@ input[type=number]{width:92px}::placeholder{color:#566F75;opacity:1}
 
   function montrer(ecran) { return function () { if (P.vue.ecran !== ecran) { P.vue.ecran = ecran; P.rendre(); } }; }
   window.PriseEnMain.init({
-    appli: 'planning-1607', nom: 'Planning 1607', version: APP_VERSION, bouton: '#outils', referent: 'à désigner', suppleant: 'à désigner', dateVersion: '2026-12-27', peremptionMois: 6,
+    appli: 'planning-1607', nom: 'Planning 1607', version: APP_VERSION, bouton: '#outils', signalement: 'https://github.com/SandrineAnne/gerer-des-plannings-annualises/issues', lienDerniereVersion: 'https://sandrineanne.github.io/gerer-des-plannings-annualises/', dateVersion: '2026-12-27', peremptionMois: 6,
     confidentialite: 'L’outil fonctionne entièrement dans le navigateur : aucune donnée n’est envoyée, aucune n’est gardée après la fermeture. Le planning vit dans le fichier enregistré sur le poste ou le partage du service.',
     accueil: { intro: 'Planning 1607 répartit le temps de travail d’une équipe sur l’année et vérifie les règles à chaque changement.', duree: '2 minutes', idees: [
       { titre: 'Voir où il manque du monde', texte: 'La semaine et le jour montrent chaque manque, avec sa cause et qui peut remplacer.' }, { titre: 'Expliquer chaque heure', texte: 'La fiche de chaque personne montre d’où viennent ses heures, ligne par ligne.' }, { titre: 'Laisser décider', texte: 'L’outil vérifie et signale. Le responsable du planning choisit.' }] },

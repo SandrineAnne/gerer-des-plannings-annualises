@@ -19,10 +19,18 @@
     var demo = document.getElementById('demo'); demo.textContent = '';
     if (P.etat.demo) { demo.appendChild(h('span', {}, 'Démonstration, tout est inventé. ', h('span.long', {}, 'L’outil fait comme si on était le ' + P.jourMois(C.jourDe(P.etat.demo), true) + '.'))); if (P.vue.ecran !== 'depart') demo.appendChild(h('button.lien', { type: 'button', 'data-cle': 'demarrer', onclick: P.demarrer }, 'Créer un planning')); }
     demo.hidden = !P.etat.demo;
+    relecture(main);
     document.title = P.service().nom + ', ' + (ECRANS.filter(function (e) { return e[0] === P.vue.ecran; })[0] || ['', 'Créer un planning'])[1].toLowerCase() + ' | Planning 1607';
     Array.prototype.forEach.call(document.querySelectorAll('[data-defile]'), function (x) { var k = x.getAttribute('data-defile'); if (pos[k]) x.scrollLeft = pos[k]; });
     if (actif) P.focus(actif);
   };
+
+  /* Les textes changent : un an après leur dernière lecture, l'outil le dit sur chaque écran. La vraie date compte, même dans la démonstration. */
+  var LU = C.jourDe(C.TEXTES_LUS_LE); document.getElementById('relu').textContent = P.jourMois(LU, true);
+  function relecture(main) {
+    var d = new Date(), age = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - LU; if (age <= 365) return;
+    main.insertBefore(h('p.relire', { role: 'status' }, h('b', {}, 'Les textes n’ont pas été relus depuis plus d’un an.'), ' Dernière lecture : ' + P.jourMois(LU, true) + '. Comparer les seuils aux textes avant de s’y fier. ', h('a', { href: 'https://github.com/SandrineAnne/gerer-des-plannings-annualises/blob/main/REGLES.md', target: '_blank', rel: 'noopener' }, 'Voir les règles et leurs textes')), main.firstChild);
+  }
 
   /* Rien n'est gardé tout seul : le bouton dit combien de changements seraient perdus. */
   function dire() { var e = document.getElementById('b-enregistrer'); e.classList.toggle('sale', P.sale > 0); e.querySelector('span').textContent = P.sale ? 'Enregistrer (' + P.sale + ')' : 'Enregistrer'; e.title = P.sale ? P.pluriel(P.sale, 'changement pas encore enregistré', 'changements pas encore enregistrés') : 'Tout est enregistré'; }
@@ -60,7 +68,7 @@
 
   function montrer(ecran) { return function () { if (P.vue.ecran !== ecran) { P.vue.ecran = ecran; P.rendre(); } }; }
   window.PriseEnMain.init({
-    appli: 'planning-1607', nom: 'Planning 1607', version: APP_VERSION, bouton: '#outils', referent: 'à désigner', suppleant: 'à désigner', dateVersion: '2026-12-27', peremptionMois: 6,
+    appli: 'planning-1607', nom: 'Planning 1607', version: APP_VERSION, bouton: '#outils', signalement: 'https://github.com/SandrineAnne/gerer-des-plannings-annualises/issues', lienDerniereVersion: 'https://sandrineanne.github.io/gerer-des-plannings-annualises/', dateVersion: '2026-12-27', peremptionMois: 6,
     confidentialite: 'L’outil fonctionne entièrement dans le navigateur : aucune donnée n’est envoyée, aucune n’est gardée après la fermeture. Le planning vit dans le fichier enregistré sur le poste ou le partage du service.',
     accueil: { intro: 'Planning 1607 répartit le temps de travail d’une équipe sur l’année et vérifie les règles à chaque changement.', duree: '2 minutes', idees: [
       { titre: 'Voir où il manque du monde', texte: 'La semaine et le jour montrent chaque manque, avec sa cause et qui peut remplacer.' }, { titre: 'Expliquer chaque heure', texte: 'La fiche de chaque personne montre d’où viennent ses heures, ligne par ligne.' }, { titre: 'Laisser décider', texte: 'L’outil vérifie et signale. Le responsable du planning choisit.' }] },

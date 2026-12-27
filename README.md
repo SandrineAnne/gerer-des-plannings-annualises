@@ -71,7 +71,7 @@ Les deux donnent les mêmes heures : sur un planning d'essai, 6 242 valeurs comp
 
 ## Les règles, et d'où elles viennent
 
-Durée du jour et de la semaine, pause, repos, moyenne sur douze semaines, fractionnement : chaque règle a son texte, relu sur Légifrance le 27 décembre 2026. **Fonctionnaire, contractuel public ou droit privé : l'outil fait la différence.** Les seuils se changent dans « Réglages ».
+Durée du jour et de la semaine, pause, repos, moyenne sur douze semaines, fractionnement : chaque règle a son texte, relu sur Légifrance le 27 décembre 2026. **Fonctionnaire, contractuel public ou droit privé : l'outil fait la différence.** Les seuils se changent dans « Réglages ». Un an sans relecture, et l'outil le dit à l'écran ; un [robot](https://sandrineanne.github.io/fraicheur-des-outils/) prévient avant.
 
 **[Toutes les règles, leurs textes, et ce qui reste un choix de l'outil →](REGLES.md)**
 

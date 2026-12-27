@@ -84,6 +84,9 @@ def parcours(p, nom):
         for e in ECRANS: pg.click(f'[data-cle=nav{e}]'); assert pg.evaluate('document.documentElement.scrollWidth') <= 390, (i, e)
     pg.set_viewport_size({'width': 683, 'height': 384})  # zoom 200 % d'un écran 1366 × 768
     for e in ECRANS: pg.click(f'[data-cle=nav{e}]'); assert pg.evaluate('document.documentElement.scrollWidth') <= 683, e
+    # un an après la dernière lecture des textes, l'outil le dit ; avant, il se tait
+    for jour, attendu in (('2027-12-27', 0), ('2027-12-29', 1)):
+        g = cx.new_page(); g.on('pageerror', lambda e: err.append(str(e))); g.clock.set_fixed_time(jour + 'T10:00:00'); g.goto(URL); g.wait_for_timeout(300); assert g.locator('.relire').count() == attendu, jour; assert '27 décembre 2026' in g.inner_text('.pied'); g.close()
     print('  erreurs', err); nav.close(); assert not err
 
 with sync_playwright() as p:

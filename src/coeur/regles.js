@@ -14,7 +14,8 @@
 
   /* Seuils nationaux de départ : décret n° 2000-815 du 25 août 2000, art. 1 et 3, rendus applicables
      aux agents territoriaux par le décret n° 2001-623. Modifiables dans les réglages.
-     Vérifié sur Légifrance le 27/12/2026 ; à revérifier, valable jusqu'au : 2027-12-31 */
+     La date ci-dessous est lue par l'outil, qui prévient au bout d'un an, et par le robot de fraîcheur. */
+  var TEXTES_LUS_LE = '2026-12-27';
   var SEUILS = {
     annuel: 1607, jourMax: 10, amplitude: 12, repos: 11, semaineMax: 48,
     moyenne: 44, moyenneSemaines: 12, reposHebdo: 35, pauseApres: 6, tolerance: 15,
@@ -468,7 +469,7 @@
   }
 
   return {
-    JOURS: JOURS, MOIS: MOIS, SEUILS: SEUILS, STATUTS: STATUTS, option: option, joursFractionnement: joursFractionnement, heuresNuit: heuresNuit, journeeMoyenne: journeeMoyenne, PAS: PAS,
+    JOURS: JOURS, MOIS: MOIS, SEUILS: SEUILS, TEXTES_LUS_LE: TEXTES_LUS_LE, STATUTS: STATUTS, option: option, joursFractionnement: joursFractionnement, heuresNuit: heuresNuit, journeeMoyenne: journeeMoyenne, PAS: PAS,
     jourDe: jourDe, isoDe: isoDe, dateDe: dateDe, jourSemaine: jourSemaine, lundiDe: lundiDe, anneeDe: anneeDe, semainesDe: semainesDe, feries: feries,
     heure: heure, duree: duree, lirePlages: lirePlages, ecrirePlages: ecrirePlages, parId: parId,
     heuresCreneau: heuresCreneau, debutDe: debutDe, finDe: finDe, typeDeSemaine: typeDeSemaine, affectation: affectation,
