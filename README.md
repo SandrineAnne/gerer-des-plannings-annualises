@@ -8,7 +8,7 @@
 
 > **Prototype à essayer.** Aucune équipe ne s'en est encore servie pour de vrai, et aucun juriste n'a relu ses règles. Avant de s'y fier : comparer un mois déjà passé avec le tableur actuel.
 >
-> Un défaut, une idée ? [Le dire ici](https://github.com/SandrineAnne/gerer-des-plannings-annualises/issues) (compte GitHub gratuit nécessaire).
+> Un défaut, une idée ? [Écrire une carte postale](https://sandrineanne.github.io/ecrire/?outil=planning-1607), sans compte, ou [ouvrir un ticket](https://github.com/SandrineAnne/gerer-des-plannings-annualises/issues) (compte GitHub gratuit nécessaire).
 >
 > **DSI, OPSN, intercommunalité ?** [L'installer chez soi, ou le refaire à son nom](https://sandrineanne.github.io/reprendre/#planning-1607).
 
