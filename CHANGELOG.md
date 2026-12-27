@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.3.5 — 2026-12-27
+- « Un mot pour l'atelier ? », en bas de l'outil : une carte postale pour dire un défaut ou une idée, sans compte. Rien de ce qui est saisi ne part avec.
+
 ## 0.3.4 — 2026-12-27
 - Le lien pour signaler un défaut dit qu'il faut un compte GitHub gratuit. Un court formulaire guide le message.
 
