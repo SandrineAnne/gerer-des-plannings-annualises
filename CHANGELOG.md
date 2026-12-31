@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.3.6 — 2026-12-31
+- En bas de l'outil : trois précautions avant de s'en servir au travail, et les mentions légales. Demandé par un utilisateur.
+- Aucune règle ne change. Celles de cette page ont été relues le même jour.
+
 ## 0.3.5 — 2026-12-27
 - « Un mot pour l'atelier ? », en bas de l'outil : une carte postale pour dire un défaut ou une idée, sans compte. Rien de ce qui est saisi ne part avec.
 
