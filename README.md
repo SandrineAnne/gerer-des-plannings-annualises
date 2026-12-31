@@ -10,6 +10,8 @@
 >
 > Un défaut, une idée ? [Écrire une carte postale](https://sandrineanne.github.io/ecrire/?outil=planning-1607), sans compte, ou [ouvrir un ticket](https://github.com/SandrineAnne/gerer-des-plannings-annualises/issues) (compte GitHub gratuit nécessaire).
 >
+> **Déjà téléchargé ?** [Le mettre à jour, pas à pas](https://sandrineanne.github.io/mettre-a-jour/#planning-1607). Rien d'urgent, rien à casser : l'ancien fichier reste là, et le travail se garde.
+>
 > **DSI, OPSN, intercommunalité ?** [L'installer chez soi, ou le refaire à son nom](https://sandrineanne.github.io/reprendre/#planning-1607).
 
 Il s'appelle **Planning 1607**. Il est né de la question d'une intercommunalité : comment tenir les plannings de la piscine et de l'office de tourisme sans se perdre dans Excel ? Il est gratuit et libre.

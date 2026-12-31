@@ -32,6 +32,7 @@ def lire(chemin):
 def assembler():
     page = lire('index.html'); version = (RACINE / 'VERSION').read_text(encoding='utf-8').strip()
     page = re.sub(r"var APP_VERSION = '[\d.]+'", f"var APP_VERSION = '{version}'", page)
+    page = page.replace('{{VERSION}}', version)   # le lien « Vérifier si cette version est à jour »
     page = re.sub(r'<span id="version">[\d.]+</span>', f'<span id="version">{version}</span>', page)
     page = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: f'<style>\n{lire(m[1])}</style>', page)
     page = re.sub(r'url\(\.\./polices/([\w.-]+)\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode((SRC / 'polices' / m[1]).read_bytes()).decode() + ')', page)

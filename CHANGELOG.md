@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.3.7 — 2026-12-31
+- **Mettre à jour sans crainte** : un lien en bas de l'outil dit si le fichier téléchargé est à jour, et une page explique comment le remplacer, pas à pas, sans perdre son travail. Rien ne part tout seul : il faut cliquer.
+
 ## 0.3.6 — 2026-12-31
 - En bas de l'outil : trois précautions avant de s'en servir au travail, et les mentions légales. Demandé par un utilisateur.
 - Aucune règle ne change. Celles de cette page ont été relues le même jour.
