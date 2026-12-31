@@ -1,5 +1,14 @@
 # Gérer des plannings annualisés
 
+<p align="center">
+<a href="https://sandrineanne.github.io/gerer-des-plannings-annualises/"><img src="https://sandrineanne.github.io/images/boutons/ouvrir.png" width="205" alt="Ouvrir l'outil, sans compte"></a>
+<a href="https://sandrineanne.github.io/#telecharger-planning-1607"><img src="https://sandrineanne.github.io/images/boutons/telecharger.png" width="205" alt="Télécharger, pour s'en servir sans internet"></a>
+<a href="https://sandrineanne.github.io/mettre-a-jour/#planning-1607"><img src="https://sandrineanne.github.io/images/boutons/mettre-a-jour.png" width="205" alt="Mettre à jour, pas à pas, sans rien casser"></a>
+<a href="https://sandrineanne.github.io/ecrire/?outil=planning-1607"><img src="https://sandrineanne.github.io/images/boutons/aide.png" width="205" alt="Poser une question sur une carte postale"></a>
+</p>
+
+<p align="center"><b>Première visite ici ?</b> Rien à comprendre, rien à casser, pas de compte à créer. <a href="https://sandrineanne.github.io/premiere-visite/">GitHub, en deux minutes</a></p>
+
 **Des semaines hautes, des semaines basses, et 1 607 heures à tenir dans l'année. L'outil dit qui manque, qui peut venir, et chacun comprend ses heures.**
 
 [![L'écran de la semaine : une ligne par agent, une couleur par poste, et à droite « 5 points à régler », avec un bouton « Remplacer » pour chacun](images/semaine.webp)](https://sandrineanne.github.io/gerer-des-plannings-annualises/)
