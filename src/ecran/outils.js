@@ -163,5 +163,10 @@
   };
   P.rangPoste = function (id) { var i = P.service().postes.map(function (p) { return p.id; }).indexOf(id); return i < 0 ? 3 : Math.min(i, 3); };
   P.nomPoste = function (id) { return (C.parId(P.service().postes, id) || { nom: '' }).nom; };
-  P.etatCompteur = function (k) { return k.etat === 'ok' ? 'Équilibré' : k.etat === 'trop' ? P.nettoyer(k.ecart) + ' en trop' : P.nettoyer(-k.ecart) + ' à placer'; };
+  P.etatCompteur = function (k) { return k.etat === 'ok' ? 'Équilibré' : k.etat === 'trop' ? P.nettoyer(k.net) + ' en trop' : k.etat === 'conges' ? P.jours(k.congesAPoser) + ' à poser' : P.nettoyer(-k.ecart) + ' à placer'; };
+  P.jours = function (n) { return C.nombre(n) + '\u00a0' + (n >= 2 ? 'jours' : 'jour'); };
+  /* Ce qui retire une personne du planning ce jour-là, l'absence avant le congé. */
+  P.retraits = function (s, a, jour) { return s.absences.filter(function (x) { return x.agent === a.id && jour >= C.jourDe(x.du) && jour <= C.jourDe(x.au); }).sort(function (x, y) { return (x.motif === 'conge') - (y.motif === 'conge'); }); };
+  /* Semaines entièrement passées dont le service n'a pas encore confirmé les heures (RG-30). */
+  P.aVerifier = function (s) { var v = s.verifiees || [], auj = P.aujourdhui(), A = P.etat.annee; return P.semaines().filter(function (x) { return x.lundi + 6 < auj && v.indexOf(C.isoDe(x.lundi)) < 0 && s.agents.some(function (a) { for (var j = 0; j < 7; j++) if (C.anneeDe(x.lundi + j) === A && C.affectation(s, A, a, x.lundi + j).creneau) return true; return false; }); }); };
 })();

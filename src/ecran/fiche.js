@@ -12,15 +12,17 @@
 
   P.fiche = function (s, a) {
     var A = P.etat.annee, auj = P.aujourdhui(), x = C.explication(s, A, a, s.seuils, auj), k = x.compteur, fer = C.feries(A), codes = C.codes(s), d1 = C.jourDe(A + '-01-01'), d2 = C.jourDe(A + '-12-31');
-    var reste = Math.max(0, k.cible - k.fait), avant = auj < d1, apres = auj > d2;
-    var verdict = k.etat === 'manque' ? ['alerte', P.nettoyer(-k.ecart) + ' ne sont pas encore au planning. Le service doit les placer, ou décider avec la personne ce qu’elles deviennent.'] :
-      k.etat === 'trop' ? ['alerte', 'Le planning dépasse de ' + P.nettoyer(k.ecart) + ' les heures à faire. L’écart est à régler avant le 31 décembre.'] :
+    var suite = Math.max(0, k.prevu - k.passe), avant = auj < d1, apres = auj > d2;
+    var conges = P.jours(k.congesAPoser) + ' de congé', verdict = k.etat === 'manque' ? ['alerte', P.nettoyer(-k.ecart) + ' ne sont pas encore au planning. Le service doit les placer, ou décider avec la personne ce qu’elles deviennent.'] :
+      k.etat === 'conges' ? ['alerte', 'Le planning dépasse de ' + P.nettoyer(k.ecart) + ' les heures à faire, parce que ' + conges + (k.congesAPoser >= 2 ? ' ne sont pas encore posés' : ' n’est pas encore posé') + '. Ce ne sont pas des heures supplémentaires.'] :
+      k.etat === 'trop' ? ['alerte', 'Le planning dépasse de ' + P.nettoyer(k.ecart) + ' les heures à faire' + (k.partConges > 0.5 ? ', dont ' + P.nettoyer(k.partConges) + ' à cause de ' + conges + ' pas encore ' + (k.congesAPoser >= 2 ? 'posés' : 'posé') : '') + '. L’écart est à régler avant le 31 décembre.'] :
         ['ok', Math.abs(k.ecart) < 0.05 ? 'Le planning tombe juste.' : 'Le planning prévoit ' + C.duree(k.prevu) + ' au total. L’écart de ' + dur(k.ecart) + ' reste dans la marge acceptée, ' + C.duree(s.seuils.tolerance) + '.'];
+    var verifie = avant || k.passe < 0.05 ? null : h('p.verifiees', {}, k.verifie > k.passe - 0.05 ? 'Ces heures passées ont été vérifiées par le service.' : k.verifie ? [h('b', {}, C.duree(k.verifie)), ' déjà vérifiées par le service, ' + C.duree(k.passe - k.verifie) + ' à vérifier.'] : 'Ce sont les heures du planning : le service ne les a pas encore vérifiées.');
     var controles = C.controles(s, A, a, s.seuils), journal = (s.journal || []).filter(function (y) { return y.agent === a.id; }).sort(function (m, n) { return m.le === n.le ? (m.du < n.du ? -1 : 1) : m.le < n.le ? 1 : -1; });
     var changes = []; journal.forEach(function (y) { // quatre jours d'absence de suite se lisent comme un seul changement
       var d = changes[changes.length - 1], av = y.avant.split(',')[0];
       if (d && y.avant && d.le === y.le && d.apres === y.apres && C.jourDe(y.du) === C.jourDe(d.au) + 1) { d.au = y.au; if (d.noms.indexOf(av) < 0) d.noms.push(av); d.avant = d.noms.join(', '); }
-      else changes.push({ le: y.le, du: y.du, au: y.au, avant: y.avant, apres: y.apres, noms: [av] });
+      else changes.push({ le: y.le, du: y.du, au: y.au, avant: y.avant, apres: y.apres, preavis: y.preavis, noms: [av] });
     });
     var modifie = {}; journal.forEach(function (y) { for (var j = C.jourDe(y.du), f = Math.min(C.jourDe(y.au), j + 60); y.avant && j <= f; j++) if (!modifie[j]) modifie[j] = y.le; });
     var utiles = {};
@@ -32,7 +34,7 @@
       return h('section.mois', {}, h('h3', {}, nom, h('span', {}, k.mois[m] ? P.nettoyer(k.mois[m]) : '')), h('div.cal', {}, ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (z) { return h('b', { 'aria-hidden': 'true' }, z); }), cases));
     });
     function jour(j, n) {
-      var f = C.affectation(s, A, a, j), c = f.creneau, t = majus(P.dateLongue(j)) + ' : ' + (f.etat === 'travail' ? c.nom + ', ' + C.ecrirePlages(c.plages) : { repos: 'repos', conge: 'congé', absence: 'absence', ferme: 'fermé', hors: 'hors contrat' }[f.etat]) + (fer[j] ? ' (' + fer[j] + ')' : '');
+      var f = C.affectation(s, A, a, j), c = f.creneau, t = majus(P.dateLongue(j)) + ' : ' + (f.etat === 'travail' ? c.nom + ', ' + C.ecrirePlages(c.plages) + (f.reel ? ', heures réellement faites' : '') : { repos: 'repos', conge: 'congé', absence: 'absence', ferme: 'fermé', hors: 'hors contrat' }[f.etat]) + (fer[j] ? ' (' + fer[j] + ')' : '');
       if (f.etat === 'travail') utiles[c.id] = 1; else utiles[f.etat] = 1; if (fer[j]) utiles.fe = 1;
       return h('span.d.' + f.etat + (f.etat === 'travail' ? '.p' + P.rangPoste(c.poste) : '') + (j === auj ? '.auj' : '') + (fer[j] ? '.fe' : ''), { title: t }, h('span.sr', {}, t), h('span', { 'aria-hidden': 'true' }, n), h('b', { 'aria-hidden': 'true' }, f.etat === 'travail' ? codes[c.id] : { conge: 'C', absence: 'A' }[f.etat] || ''));
     }
@@ -42,7 +44,7 @@
     return h('article.fiche', { lang: 'fr' },
       h('header', {}, h('h1', {}, a.nom || 'Sans nom'), h('p', {}, s.nom + ', ' + (C.STATUTS[a.statut] || C.STATUTS.fonctionnaire).toLowerCase() + ', temps de travail de ' + String(a.quotite).replace('.', ',') + ' %' + (a.du || a.au ? ', contrat ' + (a.du ? 'du ' + P.jourMois(C.jourDe(a.du)) : 'en cours') + (a.au ? ' au ' + P.jourMois(C.jourDe(a.au)) : '') : '') + '. Situation au ' + P.jourMois(auj, true) + '.')),
       h('section.situation', { 'data-tuto': 'situation' },
-        h('p.phrase', {}, avant ? [h('b', {}, C.duree(k.cible)), ' à faire en ' + A + '.'] : apres ? [h('b', {}, C.duree(k.fait)), ' faites en ' + A + ', pour ', h('b', {}, C.duree(k.cible)), ' à faire.'] : [h('b', {}, C.duree(k.fait)), ' faites, ', h('b', {}, C.duree(reste)), ' encore à faire en ' + A + '.']),
+        h('p.phrase', {}, avant ? [h('b', {}, C.duree(k.cible)), ' à faire en ' + A + '.'] : apres ? [h('b', {}, C.duree(k.passe)), ' au planning de ' + A + ', pour ', h('b', {}, C.duree(k.cible)), ' à faire.'] : [h('b', {}, C.duree(k.passe)), ' prévues jusqu’à ce jour, ', h('b', {}, C.duree(suite)), ' ensuite, pour ', h('b', {}, C.duree(k.cible)), ' à faire en ' + A + '.']), verifie,
         h('p.verdict.' + verdict[0], {}, P.icone(verdict[0]), verdict[1]), rythme(s, a, A, auj)),
       h('div.fiche-duo', {},
         h('section.calcul', {}, h('h2', { 'data-tuto': 'calcul' }, 'D’où viennent ces heures'),
@@ -53,15 +55,19 @@
         h('section.verif', { 'data-tuto': 'verif' }, h('h2', {}, 'Les repos et les durées, vérifiés sur toute l’année'), h('ul', {}, controles.map(function (y) {
           return h('li.' + (y.aRevoir.length ? 'alerte' : 'ok'), {}, P.icone(y.aRevoir.length ? 'alerte' : 'ok'), h('div', {}, h('b', {}, y.texte), y.aRevoir.length ? h('span', {}, 'À revoir : ' + y.aRevoir.slice(0, 4).map(function (r) { return r.jour !== null ? P.dateLongue(r.jour) : 'semaine du ' + P.jourMois(r.lundi); }).join(', ') + (y.aRevoir.length > 4 ? ' et ' + (y.aRevoir.length - 4) + ' autres' : '') + '.') : h('span', {}, 'Respecté')));
         }))),
-        h('div', {}, h('section.weekend', {}, h('h2', {}, 'Dimanches, jours fériés et nuits'), h('dl', {},
+        h('div', {}, h('section.weekend.conges', {}, h('h2', {}, 'Les congés'), h('dl', {},
+          h('div', {}, h('dt', {}, 'Droits pour ' + A), h('dd', {}, P.jours(k.droitsConges))), h('div', {}, h('dt', {}, 'Déjà posés'), h('dd', {}, P.jours(k.conges))), h('div', {}, h('dt', {}, 'Encore à poser'), h('dd', {}, P.jours(k.congesAPoser)))),
+          k.congesReportes ? h('p.note', {}, P.jours(k.congesReportes) + (k.congesReportes > 1 ? ' tombaient' : ' tombait') + ' pendant une absence : ' + (k.congesReportes > 1 ? 'ils ne sont pas décomptés et restent' : 'il n’est pas décompté et reste') + ' à prendre.' + (a.statut === 'prive' ? '' : ' Le service indique à la personne le nombre de jours et la date limite, en principe quinze mois après cette information.')) : null,
+          h('p.note', {}, typeof a.conges === 'number' ? 'Droits saisis par le service.' : 'Cinq fois le nombre moyen de jours travaillés par semaine' + (a.du || a.au ? ', selon la durée du contrat' : '') + (k.fractionnement ? ', plus ' + P.jours(k.fractionnement) + ' de fractionnement' : '') + '.')),
+        h('section.weekend', {}, h('h2', {}, 'Dimanches, jours fériés et nuits'), h('dl', {},
           h('div', {}, h('dt', {}, P.pluriel(k.dimanches, 'dimanche', 'dimanches')), h('dd', {}, C.duree(k.heuresDimanche))), h('div', {}, h('dt', {}, P.pluriel(k.feries, 'jour férié', 'jours fériés')), h('dd', {}, C.duree(k.heuresFeries))), h('div', {}, h('dt', {}, 'Nuit, de ' + (a.statut === 'prive' ? '21 h à 6 h' : '22 h à 7 h')), h('dd', {}, C.duree(k.heuresNuit)))),
           h('p.note', {}, a.statut === 'prive' ? 'Ces heures sont déjà comptées plus haut. La convention collective fixe la récupération et la majoration.' : 'Ces heures sont déjà comptées plus haut. Une récupération ou une indemnité en plus dépend de la délibération de la collectivité : le service des ressources humaines peut le préciser.')),
         h('section.changements', { 'data-tuto': 'changements' }, h('h2', {}, 'Ce qui a changé'), !s.remis ? h('p.note', {}, 'Le planning n’a pas encore été remis à l’équipe. Les changements seront notés ici à partir de la remise.') : !journal.length ? h('p', {}, 'Rien n’a changé depuis la remise du planning, le ' + P.jourMois(C.jourDe(s.remis), true) + '.') :
-          [h('p.note', {}, 'Depuis la remise du planning, le ' + P.jourMois(C.jourDe(s.remis), true) + '.'), h('ul', {}, changes.slice(0, 8).map(function (y) { return h('li', {}, h('b', {}, majus(periode(y.du, y.au))), h('span', {}, y.avant ? [h('s', {}, y.avant), ' devient ', h('strong', {}, y.apres)] : y.apres), h('small', {}, 'Noté le ' + P.jourMois(C.jourDe(y.le)))); })), changes.length > 5 ? h('p.note.papier', {}, 'Liste abrégée : les changements plus anciens se lisent dans le fichier de la fiche.') : null, changes.length > 8 ? h('p.note.ecran', {}, 'Et ' + P.pluriel(changes.length - 8, 'changement plus ancien', 'changements plus anciens') + '.') : null]))),
+          [h('p.note', {}, 'Depuis la remise du planning, le ' + P.jourMois(C.jourDe(s.remis), true) + '.'), h('ul', {}, changes.slice(0, 8).map(function (y) { return h('li', {}, h('b', {}, majus(periode(y.du, y.au))), h('span', {}, y.avant ? [h('s', {}, y.avant), ' devient ', h('strong', {}, y.apres)] : y.apres), h('small', {}, 'Noté le ' + P.jourMois(C.jourDe(y.le)) + (typeof y.preavis === 'number' ? (y.preavis ? ', ' + P.pluriel(y.preavis, 'jour', 'jours') + ' avant' : ', le jour même') : ''))); })), changes.length > 5 ? h('p.note.papier', {}, 'Liste abrégée : les changements plus anciens se lisent dans le fichier de la fiche.') : null, changes.length > 8 ? h('p.note.ecran', {}, 'Et ' + P.pluriel(changes.length - 8, 'changement plus ancien', 'changements plus anciens') + '.') : null]))),
       h('section.lire', {}, h('h2', {}, 'Bien lire cette fiche'), h('ul', {},
-        h('li', {}, 'Les heures viennent du planning. Ce n’est pas un pointage : une heure faite en plus, à la demande du service, doit être signalée pour être ajoutée.'),
+        h('li', {}, 'Les heures viennent du planning, corrigé par le service quand une journée s’est passée autrement. Ce n’est pas un pointage : une heure faite en plus, à la demande du service, doit être signalée pour être ajoutée.'),
         h('li', {}, 'Une erreur, un doute, un désaccord ? En parler au responsable du planning, fiche en main. Le service des ressources humaines peut expliquer chaque règle.'),
-        h('li', {}, 'Données utilisées : nom, statut, postes, temps de travail, dates de contrat, planning, congés et absences. La raison d’une absence n’est pas enregistrée.'))),
+        h('li', {}, 'Données utilisées : prénom ou numéro, statut, postes, temps de travail, dates de contrat, planning, heures faites, congés et absences. La raison d’une absence n’est pas enregistrée.'))),
       h('section.calendrier', {}, h('h2', {}, 'L’année jour par jour'), legende, h('div.douze', {}, mois)),
       h('p.trace', {}, P.trace()));
 
@@ -87,7 +93,7 @@
       var conge = 0; for (var j = 0; j < 7; j++) if (C.affectation(s, A, a, x.lundi + j).etat === 'conge') conge++;
       return h('i.' + (x.lundi === lundi ? 'cours' : x.lundi < lundi ? 'fait' : 'venir') + (!v[i] && conge > 4 ? '.conge' : ''), { title: 'Semaine du ' + P.jourMois(x.lundi) + ' : ' + (v[i] ? C.duree(v[i]) : conge > 4 ? 'congé' : 'pas de travail'), style: { height: v[i] ? Math.max(4, v[i] / max * 100).toFixed(1) + '%' : '' } });
     })), h('div.rb-mois', { 'aria-hidden': 'true' }, sems.map(function (x) { var m = C.dateDe(x.lundi + 3).getUTCMonth(), n = m !== prec && !(x.i === 0 && m === 11); if (n) prec = m; return h('span', {}, n ? COURT[m] : ''); })),
-      h('figcaption', {}, h('span.lg.fait', {}, 'Semaines faites'), h('span.lg.cours', {}, 'Cette semaine'), h('span.lg.venir', {}, 'À venir'), 'Une barre par semaine. Les semaines longues compensent les courtes : la moyenne est de ' + P.nettoyer(moy) + ', trait pointillé.'));
+      h('figcaption', {}, h('span.lg.fait', {}, 'Semaines passées'), h('span.lg.cours', {}, 'Cette semaine'), h('span.lg.venir', {}, 'À venir'), 'Une barre par semaine. Les semaines longues compensent les courtes : la moyenne est de ' + P.nettoyer(moy) + ', trait pointillé.'));
   }
 
   /* ---------- L'écran « Fiches » et la remise ---------- */

@@ -57,12 +57,24 @@ test('RG-02 : contrat, fermeture et absences passent avant le créneau', () => {
   const e = j => C.affectation(s, A, s.agents[0], L + j).etat;
   assert.deepEqual([e(0), e(1), e(2), e(3), e(4)], ['ferme', 'conge', 'absence', 'travail', 'hors']);
 });
-test('RG-03 : le congé ne compte pas, l’absence compte au forfait ou selon le planning', () => {
+test('RG-02 : un arrêt pendant un congé l’emporte, quel que soit l’ordre de saisie, et le congé reste à prendre', () => {
+  const conge = { agent: 'a', du: '2027-02-01', au: '2027-02-14', motif: 'conge' }, arret = { agent: 'a', du: '2027-02-08', au: '2027-02-12', motif: 'absence' };
+  const k = [[conge, arret], [arret, conge]].map(l => C.compteur(service({ absences: l }), A, service().agents[0], S, L));
+  assert.deepEqual(k[0], k[1]); assert.deepEqual([k[0].conges, k[0].joursAbsence, k[0].heuresAbsence, k[0].congesReportes], [5, 5, 35, 5]);
+});
+test('RG-02 : un congé posé pendant une fermeture du service compte, un jour férié fermé non', () => {
+  const s = service({ fermes: ['2027-02-02', '2027-05-17'], absences: [{ agent: 'a', du: '2027-02-01', au: '2027-02-07', motif: 'conge' }, { agent: 'a', du: '2027-05-17', au: '2027-05-23', motif: 'conge' }] });
+  assert.equal(C.affectation(s, A, s.agents[0], J('2027-02-02')).etat, 'conge'); assert.equal(C.affectation(s, A, s.agents[0], J('2027-05-17')).etat, 'ferme'); // lundi de Pentecôte
+  assert.equal(C.compteur(s, A, s.agents[0], S, L).conges, 9);
+});
+test('RG-03 : le congé ne compte pas, l’absence compte selon le planning, ou au forfait si la délibération le dit', () => {
   const s = service({ absences: [{ agent: 'a', du: '2027-06-15', au: '2027-06-15', motif: 'conge' }, { agent: 'a', du: '2027-06-16', au: '2027-06-16', motif: 'absence' }] });
   s.creneaux[0].plages = [[8, 12], [12.5, 17.5]]; // journées de 9 h : 3 travaillées, 1 absence
-  assert.equal(C.heuresSemaine(s, A, s.agents[0], L), 34);        // 3 × 9 h + 7 h de forfait
-  s.options = { absence: 'planning' }; assert.equal(C.heuresSemaine(s, A, s.agents[0], L), 36);
-  s.options = { absence: 'forfait' }; assert.equal(C.journeeMoyenne(s, A, s.agents[0]), 7);
+  assert.equal(C.heuresSemaine(s, A, s.agents[0], L), 36);        // sans délibération : les 9 h prévues
+  s.agents[0].statut = 'prive'; assert.equal(C.heuresSemaine(s, A, s.agents[0], L), 34); // droit privé : durée moyenne
+  s.options = { absencePrive: 'planning' }; assert.equal(C.heuresSemaine(s, A, s.agents[0], L), 36); delete s.agents[0].statut;
+  s.options = { absence: 'forfait' }; assert.equal(C.heuresSemaine(s, A, s.agents[0], L), 34);    // 3 × 9 h + 7 h de forfait
+  assert.equal(C.journeeMoyenne(s, A, s.agents[0]), 7);
   // à temps partiel : journée moyenne de la personne, pour ne pas pénaliser quatre journées entières à 80 %
   s.creneaux[0].plages = [[8, 12], [13, 16]]; s.agents[0].quotite = 80; s.types[0].grille.a = ['M', 'M', 'M', 'M', '', '', '']; s.absences = [{ agent: 'a', du: '2027-06-14', au: '2027-06-20', motif: 'absence' }];
   assert.equal(C.journeeMoyenne(s, A, s.agents[0]), 7); assert.equal(C.heuresSemaine(s, A, s.agents[0], L), 28);
@@ -76,12 +88,13 @@ test('RG-04 : heures à faire selon le temps de travail et le contrat', () => {
   assert.equal(C.cibleDe({ quotite: 100, du: '2027-07-01', au: '2027-08-31' }, A, 1607), 273);
   assert.equal(C.cibleDe({ quotite: 100, cible: 1500 }, A, 1607), 1500);
 });
-test('RG-05 : compteur annuel, fait à ce jour et écart', () => {
+test('RG-05 : compteur annuel, prévu jusqu’à ce jour et écart', () => {
   const s = service(), c = C.compteur(s, A, s.agents[0], S, J('2027-01-11'));
-  assert.equal(c.fait, 42);       // vendredi 1er janvier, puis la semaine du 4 au 8
+  assert.equal(c.passe, 42);       // vendredi 1er janvier, puis la semaine du 4 au 8
   assert.equal(c.prevu, 261 * 7); // 261 jours du lundi au vendredi en 2027
   assert.equal(c.ecart, 261 * 7 - 1607);
-  assert.equal(c.etat, 'trop');
+  assert.deepEqual([c.congesAPoser, c.partConges, c.net, c.etat], [25, 175, 45, 'trop']); // 220 h d'écart, dont 25 jours de congé à poser
+  s.agents[0].conges = 32; assert.equal(C.compteur(s, A, s.agents[0], S, L).etat, 'conges'); // l'écart vient des congés : ce ne sont pas des heures en trop
   assert.equal(Math.round(c.mois.reduce((x, y) => x + y, 0)), 261 * 7);
 });
 test('RG-06 : 10 h de travail par jour au plus', () => {
@@ -175,6 +188,10 @@ test('RG-18 : jours de fractionnement, même règle pour fonctionnaires et contr
   const s = service({ absences: [{ agent: 'a', du: '2027-02-01', au: '2027-02-07', motif: 'conge' }, { agent: 'a', du: '2027-05-03', au: '2027-05-09', motif: 'conge' }] });
   const k = () => C.compteur(s, A, s.agents[0], S, L);
   assert.deepEqual([k().conges, k().congesHors, k().fractionnement, k().cible], [10, 5, 1, 1600]);
+  // un jour de fractionnement vaut un jour de congé ordinaire de la personne (Conseil d'État, 4 décembre 2023, n° 457244)
+  const q = service({ absences: [{ agent: 'a', du: '2027-02-01', au: '2027-02-14', motif: 'conge' }] }); q.types[0].grille.a = ['M', 'M', 'M', 'M', '', '', ''];
+  q.agents[0].quotite = 80; assert.equal(C.compteur(q, A, q.agents[0], S, L).cible, 1285.6 - 2 * 7); // 80 % en quatre journées entières : 7 h, et non 5 h 36
+  q.agents[0].quotite = 100; q.creneaux[0].plages = [[8, 12], [12.5, 17.25]]; assert.equal(C.compteur(q, A, q.agents[0], S, L).cible, 1607 - 2 * 8.75); // quatre journées de 8 h 45
   s.agents[0].statut = 'contractuel'; assert.equal(k().cible, 1600);
   s.absences[0].au = '2027-02-10'; assert.deepEqual([k().fractionnement, k().cible], [2, 1593]);
   s.options = { fractionnement: false }; assert.equal(k().cible, 1607);
@@ -200,9 +217,9 @@ test('RG-20 : les lignes de l’explication s’additionnent et retombent sur le
 });
 test('RG-21 : les contrôles de l’année disent quel jour revoir', () => {
   const s = service({ exceptions: { 'b|2027-06-16': 'E', 'b|2027-06-17': 'M' } }), avant = C.controles(s, A, s.agents[1], S), al = C.alertesAgent(s, A, s.agents[1], L, S);
-  assert.equal(avant.length, 7);
+  assert.equal(avant.length, 8);
   avant.forEach(x => assert.equal(x.aRevoir.filter(y => y.lundi === L).length, al.filter(y => y.regle === x.regle).length, x.regle));
-  s.agents[1].statut = 'prive'; assert.equal(C.controles(s, A, s.agents[1], S).length, 8);
+  s.agents[1].statut = 'prive'; assert.equal(C.controles(s, A, s.agents[1], S).length, 8); // le repos de deux jours remplace les 31 jours de congé
 });
 test('RG-22 : un code court et unique par créneau, C et A réservés', () => {
   const noms = ['Ouverture', 'Caisse matin', 'Caisse midi', 'Accueil', 'Cours', 'Été', 'Entretien', 'Ouverture', '***'];
@@ -241,6 +258,40 @@ test('RG-28 : un prénom ou un numéro, jamais de nom de famille', () => {
 });
 
 test('La date de relecture des textes est la même dans l’outil, dans les règles et dans la présentation', () => {
-  const lire = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8'), d = C.dateDe(C.jourDe(C.TEXTES_LUS_LE)), dite = d.getUTCDate() + ' ' + C.MOIS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  const lire = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8'), d = C.dateDe(C.jourDe(C.TEXTES_LUS_LE)), dite = (d.getUTCDate() === 1 ? '1er' : d.getUTCDate()) + ' ' + C.MOIS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
   for (const f of ['REGLES.md', 'README.md']) assert.ok(lire(f).includes(dite), f + ' : ' + dite);
+});
+
+test('RG-29 : droits à congé, cinq fois les jours travaillés par semaine, selon le contrat', () => {
+  const s = service(), d = a => C.droitsConges(s, A, Object.assign({}, s.agents[0], a));
+  assert.equal(d({}), 25); assert.equal(d({ du: '2027-07-01', au: '2027-08-31' }), 4.5); assert.equal(d({ conges: 30 }), 30);
+  s.types[0].grille.a = ['M', 'M', 'M', '', '', '', '']; assert.equal(d({}), 15);
+  s.types.push({ id: 't9', nom: 'Fermé', grille: {}, besoins: [] }); s.semaines = s.semaines.map((x, i) => i > 30 && i < 36 ? 't9' : x); assert.equal(d({}), 15); // une semaine sans travail ne baisse pas la moyenne
+  s.absences = [{ agent: 'a', du: C.isoDe(C.semainesDe(A)[32].lundi), au: C.isoDe(C.semainesDe(A)[32].lundi + 6), motif: 'conge' }];
+  assert.equal(C.compteur(s, A, s.agents[0], S, L).conges, 3); // un congé posé sur une semaine sans travail compte pour une semaine habituelle
+});
+test('RG-30 : les heures réellement faites remplacent le prévu, et se confirment semaine par semaine', () => {
+  const s = service({ reels: { 'a|2027-06-15': [[8, 12], [13, 18]], 'a|2027-06-19': [[8, 12]] }, verifiees: ['2027-06-14'] }), f = C.affectation(s, A, s.agents[0], L + 1);
+  assert.deepEqual([f.reel, C.heuresCreneau(f.creneau), f.prevu.id, f.creneau.poste], [true, 9, 'M', 'surv']);
+  assert.equal(C.affectation(s, A, s.agents[0], L + 5).etat, 'repos'); // des heures réelles sans créneau ne créent pas de travail
+  const k = C.compteur(s, A, s.agents[0], S, L + 7); assert.equal(k.verifie, 37); assert.equal(k.prevu, 261 * 7 + 2); assert.ok(k.passe > k.verifie);
+  assert.equal(C.compteur(s, A, s.agents[0], S, L + 1).verifie, 7); // la semaine en cours ne compte que les jours passés
+  assert.ok(C.essayer(s, A, s.agents[0], L + 1, 'M', S).heures === 35); // essayer un créneau repart de ses heures prévues
+});
+test('RG-31 : pas plus de 31 jours de congé de suite, week-ends compris', () => {
+  const c = (du, au) => ({ agent: 'a', du, au, motif: 'conge' }), voir = l => C.controles(service({ absences: l }), A, service().agents[0], S).find(x => x.regle === 'RG-31').aRevoir.map(x => x.texte);
+  assert.deepEqual(voir([c('2027-07-05', '2027-08-01')]), []); // 28 jours
+  assert.deepEqual(voir([c('2027-07-05', '2027-07-30'), c('2027-08-02', '2027-08-13')]), ['40 jours de suite']); // un week-end ne coupe pas
+  assert.deepEqual(voir([c('2027-07-05', '2027-07-25'), c('2027-08-02', '2027-08-22')]), []); // une semaine de travail entre les deux
+  const p = service().agents[0]; p.statut = 'prive'; assert.ok(!C.controles(service(), A, p, S).some(x => x.regle === 'RG-31'));
+});
+test('RG-32 : le préavis d’un changement est compté, et contrôlé si le service l’a fixé', () => {
+  const a = service({ remis: '2027-01-01' }), b = JSON.parse(JSON.stringify(a)); b.exceptions['a|2027-06-18'] = '';
+  b.journal = C.changements(a, b, A, '2027-06-14'); assert.equal(b.journal[0].preavis, 4);
+  const voir = (agent, x) => C.controles(b, A, Object.assign({}, b.agents[0], agent), Object.assign({}, S, x)).filter(y => y.regle === 'RG-32').map(y => [y.texte.slice(0, 7), y.aRevoir.length]);
+  assert.deepEqual(voir({}, {}), []);                                  // agents publics : aucun délai national
+  assert.deepEqual(voir({}, { preavis: 7 }), [['7 jours', 1]]); assert.deepEqual(voir({}, { preavis: 4 }), [['4 jours', 0]]);
+  assert.deepEqual(voir({ statut: 'prive' }, {}), [['7 jours', 1]]);   // droit privé : 7 jours sauf accord
+  const c = JSON.parse(JSON.stringify(a)); c.absences = [{ agent: 'a', du: '2027-06-16', au: '2027-06-16', motif: 'absence' }]; assert.equal(C.changements(a, c, A, '2027-06-14')[0].preavis, undefined); // une absence ne s'annonce pas
+  c.absences = []; c.reels = { 'a|2027-06-14': [[8, 12]] }; assert.equal(C.changements(a, c, A, '2027-06-14')[0].preavis, undefined);
 });

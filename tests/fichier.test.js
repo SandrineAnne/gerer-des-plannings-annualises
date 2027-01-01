@@ -28,3 +28,27 @@ test('Démonstration : personnes et contrats inventés, seuls les écarts voulus
   assert.deepEqual(s.agents.flatMap(a => C.alertesAgent(s, 2027, a, AUJ, s.seuils).map(x => x.regle)), ['RG-09']);
   assert.ok(C.trousSemaine(s, 2027, AUJ).length > 0);
 });
+test('RG-33 : une vraie sauvegarde de la 0.3.7 se rouvre sans rien perdre, et chaque écart est dit', () => {
+  const lire = f => fs.readFileSync(path.join(__dirname, 'reference', f), 'utf8'), brut = lire('sauvegarde-0.3.7.json'), avant = JSON.parse(brut), vrais = JSON.parse(lire('compteurs-0.3.7.json')), r = F.relire(brut), e = F.evolutions(r.etat, r.version);
+  assert.equal(r.version, '0.3.7');
+  avant.services.forEach((s, i) => { // tout ce que l'ancien fichier contenait est encore là, à l'identique
+    const n = r.etat.services[i]; ['nom', 'postes', 'agents', 'types', 'semaines', 'fermes', 'absences', 'exceptions', 'remis', 'journal'].forEach(c => assert.deepEqual(n[c], s[c] === undefined ? { remis: '', journal: [] }[c] : s[c], s.nom + ', ' + c));
+    assert.equal(n.options.absence, s.options.absence); Object.keys(s.seuils).forEach(c => assert.equal(n.seuils[c], s.seuils[c], c)); // un réglage n'est jamais changé en silence
+  });
+  r.etat.services.forEach((s, i) => s.agents.forEach((a, k) => { // l'ancien calcul refait ici donne les chiffres de la vraie 0.3.7, et la liste ne cache aucun écart
+    const o = F.ancienCompteur(s, 2027, a), v = vrais[i][k], n = C.compteur(s, 2027, a, s.seuils, AUJ), dit = e.personnes.find(p => p.service === s.nom && p.nom === a.nom);
+    assert.ok(Math.abs(o.cible - v.cible) < 0.01 && Math.abs(o.prevu - v.prevu) < 0.01, a.nom);
+    assert.equal(!!dit, Math.abs(n.cible - v.cible) >= 0.045 || Math.abs(n.prevu - v.prevu) >= 0.045, s.nom + ', ' + a.nom); if (dit) assert.ok(dit.pourquoi.length);
+  }));
+  assert.ok(e.personnes.some(p => p.pourquoi.some(x => x.includes('absence')))); assert.deepEqual(e.forfait, [0, 2]);
+  assert.equal(F.evolutions(r.etat, '0.4.0'), null); assert.ok(F.evolutions(r.etat, ''));
+});
+test('RG-33 : un fichier sans réglage d’absence garde la règle de sa version', () => {
+  const d = copie(D); d.services[0].options = {}; d.version = '0.3.1'; assert.equal(F.relire(JSON.stringify(d)).etat.services[0].options.absence, 'forfait');
+  d.version = '0.4.0'; assert.equal(F.relire(JSON.stringify(d)).etat.services[0].options.absence, 'planning'); assert.ok(F.compare('0.10.0', '0.4.0') > 0);
+});
+test('RG-15 : heures réelles, semaines vérifiées, droits et préavis sont relus, le reste est écarté', () => {
+  const d = copie(D), s0 = d.services[0]; s0.reels['a1|2027-01-05'] = [[9, 5]]; s0.reels['zz|2027-01-05'] = [[8, 9]]; s0.verifiees.push('2027-06-08', 'x'); s0.agents[0].conges = 27.5; s0.agents[1].conges = -1;
+  const s = F.relire(JSON.stringify(d)).etat.services[0];
+  assert.deepEqual(s.reels, D.services[0].reels); assert.deepEqual(s.verifiees, D.services[0].verifiees); assert.equal(s.agents[0].conges, 27.5); assert.equal(s.agents[1].conges, undefined); assert.deepEqual(s.journal, D.services[0].journal);
+});

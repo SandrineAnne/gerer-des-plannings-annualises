@@ -124,6 +124,9 @@ conges(aqua, { a1: ['2027-02-22', '2027-05-03', '2027-07-05', '2027-07-12', '202
   a4: ['2027-02-08', '2027-04-26', '2027-08-16', '2027-08-23', '2027-11-01'], a5: ['2027-01-11', '2027-03-22', '2027-08-30', '2027-09-13', '2027-12-27'], a6: ['2027-03-08', '2027-05-10', '2027-09-06', '2027-09-20', '2027-11-22'],
   a7: ['2027-02-22', '2027-04-19', '2027-08-30', '2027-09-13', '2027-12-20'], a8: ['2027-03-01', '2027-05-24', '2027-09-06', '2027-10-25', '2027-12-27'], a0: ['2027-02-08', '2027-05-03', '2027-07-19', '2027-10-04', '2027-11-08'], a9: ['2027-01-25', '2027-04-26', '2027-09-20', '2027-11-01', '2027-11-22'] });
 conges(tour, { j1: ['2027-01-11', '2027-02-22', '2027-04-19', '2027-09-13', '2027-12-20'], j2: ['2027-01-25', '2027-03-01', '2027-05-10', '2027-09-20', '2027-11-08'], j3: ['2027-02-08', '2027-03-15', '2027-04-26', '2027-10-04', '2027-12-27'], j4: ['2027-01-18', '2027-02-15', '2027-05-24', '2027-10-18', '2027-11-22'] });
+// périscolaire : les congés se posent surtout quand le service est fermé, où il n'y a aucune heure à retirer
+conges(peri, { p1: ['2027-08-02', '2027-08-09', '2027-08-16', '2027-12-20', '2027-12-27'], p2: ['2027-08-02', '2027-08-09', '2027-08-16', '2027-12-20'], p3: ['2027-08-02', '2027-08-09', '2027-08-16', '2027-12-20', '2027-12-27'], p4: ['2027-08-02', '2027-08-09', '2027-08-16', '2027-12-20'],
+  p5: ['2027-02-22', '2027-07-12', '2027-08-02', '2027-08-09', '2027-12-20'], p6: ['2027-04-19', '2027-07-19', '2027-08-09', '2027-08-16', '2027-12-27'] });
 
 /* ---- 5. Trous et compteurs : corrections à la main, comme le ferait un responsable ---- */
 const auj = J('2027-06-14');
@@ -169,7 +172,10 @@ aqua.absences.push({ agent: 'a3', du: '2027-06-17', au: '2027-06-20', motif: 'ab
 const soir = aqua.agents.filter(a => { const d = C.affectation(aqua, A, a, L + 6); return a.id !== 'a3' && a.id !== 'a4' && d.etat === 'travail' && d.creneau.poste === 'surv' && C.debutDe(d.creneau) < 10; })[0];
 if (soir) { const av = JSON.stringify(aqua); pose(aqua, soir, L + 5, 'soi'); noter(av, '2027-06-08'); console.log('soirée du samedi :', soir.nom); }
 const etat = { outil: 'planning-1607', annee: A, nom: 'Communauté de communes fictive', demo: '2027-06-14', services };
-services.forEach(sv => { sv.seuils = JSON.parse(JSON.stringify(S)); sv.options = { absence: 'forfait', fractionnement: true }; });
+services.forEach(sv => { sv.seuils = JSON.parse(JSON.stringify(S)); sv.options = { absence: 'planning', absencePrive: 'moyenne', fractionnement: true }; sv.reels = {}; sv.verifiees = sem.filter(s => s.lundi + 6 < J('2027-06-07')).map(s => C.isoDe(s.lundi)); });
+// la semaine passée n'est pas encore vérifiée ; une fermeture a duré une demi-heure de plus
+const tard = aqua.agents.map(a => [a, [0, 1, 2, 3, 4].map(j => J('2027-06-07') + j).filter(j => { const f = C.affectation(aqua, A, a, j); return f.etat === 'travail' && f.creneau.id === 'fer'; })[0]]).filter(x => x[1])[0];
+if (tard) { aqua.reels[tard[0].id + '|' + C.isoDe(tard[1])] = C.lirePlages('14h-21h'); console.log('fermeture tardive :', tard[0].nom, C.isoDe(tard[1])); }
 services.forEach(sv => sv.types.forEach(t => { ['h', 'hSaison', 'hAts', 'comme', 'seul', 'vide'].forEach(k => delete t[k]); }));
 
 services.forEach(sv => {

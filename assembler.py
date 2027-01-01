@@ -21,6 +21,9 @@ LISEZ_MOI = """PLANNING 1607 : gérer des plannings annualisés
 
 Ce fichier contient des données de personnes, même avec des prénoms ou des numéros : le ranger dans un dossier réservé.
 
+Déjà un planning d'une version plus ancienne ? L'enregistrer dans l'ancien outil, puis « Ouvrir » ce fichier dans celui-ci.
+Rien n'est perdu, et l'outil dit ce qui change dans les calculs. Ensuite, ne plus se servir de l'ancien.
+
 Les règles, leurs textes et les limites : https://github.com/SandrineAnne/gerer-des-plannings-annualises
 """
 

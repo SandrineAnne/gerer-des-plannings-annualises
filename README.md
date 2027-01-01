@@ -19,7 +19,7 @@
 >
 > Un défaut, une idée ? [Écrire une carte postale](https://sandrineanne.github.io/ecrire/?outil=planning-1607), sans compte, ou [ouvrir un ticket](https://github.com/SandrineAnne/gerer-des-plannings-annualises/issues) (compte GitHub gratuit nécessaire).
 >
-> **Déjà téléchargé ?** [Le mettre à jour, pas à pas](https://sandrineanne.github.io/mettre-a-jour/#planning-1607). Rien d'urgent, rien à casser : l'ancien fichier reste là, et le travail se garde.
+> **Déjà téléchargé, déjà utilisé ?** [Le mettre à jour, pas à pas](https://sandrineanne.github.io/mettre-a-jour/#planning-1607). Le planning se rouvre entier dans la nouvelle version, qui dit ce qui change pour chacun. Avant la 0.4.0, deux calculs étaient à corriger : [lesquels](CHANGELOG.md).
 >
 > **DSI, OPSN, intercommunalité ?** [L'installer chez soi, ou le refaire à son nom](https://sandrineanne.github.io/reprendre/#planning-1607).
 
@@ -55,9 +55,11 @@ Dans un tableur, on change une case et rien ne bouge autour. Ici, une absence no
 
 ## Chacun comprend ses heures
 
-Chaque agent reçoit sa fiche, sur papier ou sur téléphone. Elle dit d'où vient chaque heure, ligne par ligne : **on peut refaire le compte à la calculette**. Elle montre aussi les repos vérifiés, les dimanches, les nuits, et tout ce qui a changé depuis la remise du planning.
+Chaque agent reçoit sa fiche, sur papier ou sur téléphone. Elle dit d'où vient chaque heure, ligne par ligne : **on peut refaire le compte à la calculette**. Elle montre aussi les congés à poser, les repos vérifiés, les dimanches, les nuits, et tout ce qui a changé depuis la remise du planning.
 
-![La fiche d'Agent 1 : 706 h 30 faites, 893 h 30 à faire, le calcul ligne par ligne, les prochains jours et les repos vérifiés](images/fiche.webp)
+Un planning dit ce qui était prévu, pas ce qui a été fait. Une fois la semaine passée, le service corrige ce qui s'est passé autrement, puis confirme : **la fiche sépare le prévu du vérifié**.
+
+![La fiche d'Agent 1 : 707 h prévues jusqu'à ce jour, dont 674 h 30 vérifiées, le calcul ligne par ligne, les prochains jours, les congés à poser et les repos](images/fiche.webp)
 
 La fiche d'une personne ne contient rien sur les autres.
 
@@ -80,22 +82,22 @@ La fiche d'une personne ne contient rien sur les autres.
 | **Installer** | Décompresser, double-cliquer | Importer le modèle |
 | **Internet** | Inutile | Nécessaire |
 
-Les deux donnent les mêmes heures : sur un planning d'essai, 6 242 valeurs comparées, aucun écart. On ne passe pas encore de l'une à l'autre d'un clic.
+Les deux donnent les mêmes heures : sur cinq plannings d'essai, 34 898 valeurs comparées, aucun écart. On ne passe pas encore de l'une à l'autre d'un clic.
 
 ## Les règles, et d'où elles viennent
 
-Durée du jour et de la semaine, pause, repos, moyenne sur douze semaines, fractionnement : chaque règle a son texte, relu sur Légifrance le 27 décembre 2026. **Fonctionnaire, contractuel public ou droit privé : l'outil fait la différence.** Les seuils se changent dans « Réglages ». Un an sans relecture, et l'outil le dit à l'écran ; un [robot](https://sandrineanne.github.io/fraicheur-des-outils/) prévient avant.
+Durée du jour et de la semaine, pause, repos, moyenne sur douze semaines, congés, fractionnement, préavis : chaque règle a son texte, relu sur Légifrance le 1er janvier 2027. **Fonctionnaire, contractuel public ou droit privé : l'outil fait la différence.** Les seuils se changent dans « Réglages ». Un an sans relecture, et l'outil le dit à l'écran ; un [robot](https://sandrineanne.github.io/fraicheur-des-outils/) prévient avant.
 
 **[Toutes les règles, leurs textes, et ce qui reste un choix de l'outil →](REGLES.md)**
 
 ## Ce qu'il faut savoir avant de s'en servir
 
-- **La délibération d'abord.** Elle fixe le temps annualisé, les bornes horaires et la façon de compter une absence. L'outil vient après, il ne la remplace pas.
+- **La délibération d'abord.** Elle fixe le temps annualisé, les bornes horaires la façon de compter une absence, le préavis. L'outil vient après, il ne la remplace pas.
 - **Un prénom ou un numéro, jamais de nom de famille.** L'outil le refuse. Cela reste une donnée personnelle dès qu'on reconnaît quelqu'un : prévenir l'équipe, et demander l'avis du délégué à la protection des données.
 - **Jamais de motif d'absence.** Il n'est pas demandé.
 - **Rien n'est envoyé.** L'outil n'appelle aucune adresse, et le navigateur bloque toute connexion.
 - **Aucune IA dans l'outil.** Les réponses viennent de règles écrites, les mêmes pour tous. L'IA (Claude) a servi à le fabriquer.
-- **Il ne fait pas** la paie, les majorations, les récupérations, les heures réellement pointées, ni les règles des moins de 18 ans.
+- **Il ne fait pas** la paie, les majorations, les récupérations, le pointage, ni les règles des moins de 18 ans.
 - **Non essayé** : une vraie équipe, un audit d'accessibilité.
 
 ## Reprendre l'outil

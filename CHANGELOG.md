@@ -1,5 +1,19 @@
 # Journal des versions
 
+## 0.4.0 — 2027-01-01
+Les règles ont été relues avec la jurisprudence, les réponses ministérielles, les rapports des chambres régionales des comptes et les guides des centres de gestion. **Quatre points changent.** Un planning déjà commencé se rouvre entier : l'outil dit, personne par personne, ce que cela change.
+- **Jour de fractionnement** : il vaut une journée de la personne, et non 7 h multipliées par son temps de travail (Conseil d'État, 4 décembre 2023, n° 457244). À 80 % en quatre journées entières, l'outil retirait 5 h 36 au lieu de 7 h.
+- **Arrêt pendant un congé** : l'absence l'emporte toujours, et le congé reste à prendre. Avant, le résultat dépendait de l'ordre de saisie.
+- **Prévu et vérifié** : la fiche disait « faites » pour des heures seulement prévues. Une semaine passée se corrige, se confirme, et la fiche montre les deux.
+- **Journée d'absence** : pour un nouveau service, les heures prévues au planning. Le forfait de 7 h se choisit si la délibération le prévoit. Un planning existant garde son réglage, et l'outil demande de le confirmer.
+
+Et aussi :
+- les congés de chacun : droits, posés, encore à poser, à reporter. Un écart qui vient de congés non posés n'est plus annoncé comme des heures en trop ;
+- le préavis d'un changement, et plus de 31 jours de congé de suite ;
+- en droit privé, une absence compte la durée moyenne, sauf accord plus favorable ;
+- « La délibération, point par point », dans la prise en main.
+- **Connu** : ne pas rouvrir un fichier de la 0.4.0 avec une version plus ancienne, qui ne connaît pas les heures réellement faites.
+
 ## 0.3.7 — 2026-12-31
 - **Mettre à jour sans crainte** : un lien en bas de l'outil dit si le fichier téléchargé est à jour, et une page explique comment le remplacer, pas à pas, sans perdre son travail. Rien ne part tout seul : il faut cliquer.
 

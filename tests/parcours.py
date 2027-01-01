@@ -61,12 +61,12 @@ def parcours(p, nom):
     pg.locator('button.case').nth(7).click(); pg.select_option('#f-comme', index=1); assert pg.evaluate("Object.values(P.etat.services[0].types[0].grille)[1].filter(Boolean).length") == 5
     for e in ECRANS: pg.click(f'[data-cle=nav{e}]')
     pg.click('[data-cle=navsemaine]'); assert 'non contrôlé' in T('.regler h2') and pg.locator('main img').count() == 0; print('  création :', T('h1'), '|', T('.regler h2'))
-    pg.set_input_files('#fichier', str(sauve)); pg.wait_for_timeout(400); N = lambda s: [dict(x, creneaux=[dict(c, pause=bool(c.get('pause'))) for c in x['creneaux']], remis=x.get('remis', ''), journal=x.get('journal', [])) for x in s]; assert N(pg.evaluate('P.etat.services')) == N(avant); assert T('#b-enregistrer') == 'Enregistrer'; print('  sauvegarde relue à l’identique')
+    pg.set_input_files('#fichier', str(sauve)); pg.wait_for_timeout(400); N = lambda s: [dict(x, creneaux=[dict(c, pause=bool(c.get('pause'))) for c in x['creneaux']], remis=x.get('remis', ''), reels=x.get('reels', {}), journal=x.get('journal', [])) for x in s]; assert N(pg.evaluate('P.etat.services')) == N(avant); assert T('#b-enregistrer') == 'Enregistrer'; print('  sauvegarde relue à l’identique')
     pg.set_input_files('#fichier', files=[{'name': 'x.json', 'mimeType': 'application/json', 'buffer': b'<b>'}]); pg.wait_for_timeout(150); assert 'E-FICHIER-01' in T('.messages')
     with pg.expect_download() as d: pg.click('#b-excel')
     d.value.save_as(SORTIE / 'e.xlsx')
     # réglages
-    pg.click('[data-cle=navreglages]'); pg.click('[data-cle=sgcreneaux]'); pg.fill('[data-cle=chouv]', '8h-'); pg.keyboard.press('Tab'); assert 'non compris' in T('.messages'); pg.click('[data-cle=sgregles]'); print('  règles, contrastes :', pg.evaluate(CONTRASTE)); pg.select_option('#o-abs', 'planning'); pg.click('[data-cle=navpersonne]'); pg.select_option('#qui', 'a3'); assert 'les heures qui étaient prévues' in T('.calcul'); pg.click('#b-annuler')
+    pg.click('[data-cle=navreglages]'); pg.click('[data-cle=sgcreneaux]'); pg.fill('[data-cle=chouv]', '8h-'); pg.keyboard.press('Tab'); assert 'non compris' in T('.messages'); pg.click('[data-cle=sgregles]'); print('  règles, contrastes :', pg.evaluate(CONTRASTE)); pg.click('[data-cle=navpersonne]'); pg.select_option('#qui', 'a3'); assert 'les heures qui étaient prévues' in T('.calcul'); pg.click('[data-cle=navreglages]'); pg.select_option('#o-abs', 'forfait'); pg.click('[data-cle=navpersonne]'); assert 'compte 7 h' in T('.calcul').replace('\u00a0', ' '); pg.click('#b-annuler')
     # les impressions en PDF n'existent que sous Chromium
     pg.evaluate('window.print=function(){}'); pdf = lambda e: nom == 'chromium' and pg.pdf(path=str(SORTIE / f'{e}.pdf'), prefer_css_page_size=True, print_background=True)
     for e in ['semaine', 'annee']: pg.click(f'[data-cle=nav{e}]'); pg.click('[data-cle=imp]'); pdf(e)
@@ -77,6 +77,24 @@ def parcours(p, nom):
         pg.set_viewport_size({'width': l, 'height': 800})
         assert not pg.evaluate("() => [...document.querySelectorAll('.grille button.case')].filter(e => [...e.querySelectorAll('span, s')].some(x => x.getBoundingClientRect().right > e.getBoundingClientRect().right + .5)).length"), l
         for z in ('#services', '#nav') if l > 1180 else (): assert pg.evaluate('z => { const e = document.querySelector(z); return e.scrollWidth <= e.clientWidth + 1; }', z), (l, z)
+    # une semaine passée : noter les heures réellement faites, puis confirmer
+    pg.set_viewport_size({'width': 1366, 'height': 768}); pg.click('[data-cle=sem-]'); assert 'Cette semaine est passée' in T('.verifie'); avant = pg.evaluate("Coeur.compteur(P.etat.services[0],2027,P.etat.services[0].agents[3],P.etat.services[0].seuils,P.aujourdhui())")
+    pg.locator('tr:has(button.lien:text-is("Agent 4")) button.case.travail').first.click(); pg.fill('#f-reel', '8h30'); pg.click('.fen button:has(span:text-is("Noter"))'); assert 'non compris' in T('.fen .erreur')
+    pg.fill('#f-reel', '8h30-16h'); pg.click('.fen button:has(span:text-is("Noter"))'); assert pg.locator('tr:has(button.lien:text-is("Agent 4")) .case .reel').count() == 1
+    pg.click('[data-cle=verif]'); assert 'Heures vérifiées' in T('.verifie'); print('  semaine vérifiée, contrastes :', pg.evaluate(CONTRASTE)); apres = pg.evaluate("Coeur.compteur(P.etat.services[0],2027,P.etat.services[0].agents[3],P.etat.services[0].seuils,P.aujourdhui())")
+    assert apres['prevu'] - avant['prevu'] == 1.5 and abs(apres['verifie'] - apres['passe']) < 1e-6, (avant, apres); pg.click('tr button.lien:text-is("Agent 4")'); assert 'ont été vérifiées' in T('.verifiees'); assert 'Encore à poser' in T('.conges')
+    # un arrêt pendant un congé : les jours de congé restent à prendre
+    pg.click('[data-cle=navsemaine]'); pg.click('[data-cle=w33]'); pg.locator('tr:has(button.lien:text-is("Agent 4")) button.case.conge').nth(1).click(); pg.click('.fen button:has-text("Noter une absence")'); assert pg.locator('tr:has(button.lien:text-is("Agent 4")) .case.absence').count() == 1
+    pg.click('tr button.lien:text-is("Agent 4")'); assert 'pendant une absence' in T('.conges'); print('  congés :', T('.conges').replace('\n', ' | '))
+    # un planning commencé avec la vraie 0.3.7 se rouvre, et l'outil dit ce qui change
+    pg.set_input_files('#fichier', str(RACINE / 'tests/reference/sauvegarde-0.3.7.json')); pg.wait_for_selector('.fen'); assert 'rien n’est perdu' in T('.fen h2') and 'au forfait' in T('.fen'); print('  reprise, contrastes :', pg.evaluate(CONTRASTE)); assert pg.evaluate('P.sale') == 0
+    with pg.expect_download() as d: pg.click('[data-cle=rep-liste]')
+    d.value.save_as(SORTIE / 'liste.txt'); assert len((SORTIE / 'liste.txt').read_text('utf-8').split('Raison')) > 10
+    pg.click('[data-cle=rep-planning]'); assert pg.evaluate("P.etat.services.map(s => s.options.absence)") == ['planning'] * 3 and 'au forfait' not in T('.fen')
+    with pg.expect_download() as d: pg.click('[data-cle=rep-enr]')
+    d.value.save_as(SORTIE / 'neuf.json'); assert pg.locator('.fen').count() == 0; pg.set_input_files('#fichier', str(SORTIE / 'neuf.json')); pg.wait_for_timeout(300); assert pg.locator('.fen').count() == 0
+    plus = (SORTIE / 'neuf.json').read_text('utf-8').replace('"version":"', '"version":"9', 1); pg.set_input_files('#fichier', files=[{'name': 'p.json', 'mimeType': 'application/json', 'buffer': plus.encode()}]); pg.wait_for_selector('.fen'); assert 'plus récente' in T('.fen h2'); pg.click('.fen button:has-text("Regarder seulement")')
+    pg.set_input_files('#fichier', str(sauve)); pg.wait_for_timeout(300)
     # téléphone
     pg.set_viewport_size({'width': 390, 'height': 800})
     for i in range(3):
@@ -85,8 +103,8 @@ def parcours(p, nom):
     pg.set_viewport_size({'width': 683, 'height': 384})  # zoom 200 % d'un écran 1366 × 768
     for e in ECRANS: pg.click(f'[data-cle=nav{e}]'); assert pg.evaluate('document.documentElement.scrollWidth') <= 683, e
     # un an après la dernière lecture des textes, l'outil le dit ; avant, il se tait
-    for jour, attendu in (('2027-12-27', 0), ('2027-12-29', 1)):
-        g = cx.new_page(); g.on('pageerror', lambda e: err.append(str(e))); g.clock.set_fixed_time(jour + 'T10:00:00'); g.goto(URL); g.wait_for_timeout(300); assert g.locator('.relire').count() == attendu, jour; assert '27 décembre 2026' in g.inner_text('.pied'); g.close()
+    for jour, attendu in (('2028-01-01', 0), ('2028-01-03', 1)):
+        g = cx.new_page(); g.on('pageerror', lambda e: err.append(str(e))); g.clock.set_fixed_time(jour + 'T10:00:00'); g.goto(URL); g.wait_for_timeout(300); assert g.locator('.relire').count() == attendu, jour; assert '1er janvier 2027' in g.inner_text('.pied'); g.close()
     print('  erreurs', err); nav.close(); assert not err
 
 with sync_playwright() as p:

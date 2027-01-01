@@ -41,7 +41,7 @@
   P.effacerAgent = function (s, a) {
     P.modifier(a.nom + ' : retrait de l’équipe.', function () {
       s.agents.splice(s.agents.indexOf(a), 1); s.absences = s.absences.filter(function (x) { return x.agent !== a.id; }); s.journal = (s.journal || []).filter(function (x) { return x.agent !== a.id; });
-      Object.keys(s.exceptions).forEach(function (k) { if (k.indexOf(a.id + '|') === 0) delete s.exceptions[k]; }); s.types.forEach(function (t) { delete t.grille[a.id]; });
+      Object.keys(s.exceptions).forEach(function (k) { if (k.indexOf(a.id + '|') === 0) delete s.exceptions[k]; }); Object.keys(s.reels || {}).forEach(function (k) { if (k.indexOf(a.id + '|') === 0) delete s.reels[k]; }); s.types.forEach(function (t) { delete t.grille[a.id]; });
       if (P.vue.agent === a.id) P.vue.agent = null;
     });
   };

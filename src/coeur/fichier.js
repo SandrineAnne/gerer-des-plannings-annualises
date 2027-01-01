@@ -5,7 +5,7 @@
   else racine.Fichier = fabrique(racine.Coeur);
 })(typeof self !== 'undefined' ? self : this, function (C) {
   'use strict';
-  var MAX = { journal: 600, services: 20, agents: 200, creneaux: 60, types: 40, absences: 4000, exceptions: 40000 };
+  var MAX = { journal: 600, verifiees: 60, reels: 20000, services: 20, agents: 200, creneaux: 60, types: 40, absences: 4000, exceptions: 40000 };
 
   function texte(v, max) { return typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').slice(0, max || 80) : ''; }
   function nombre(v, min, max, defaut) { return typeof v === 'number' && isFinite(v) && v >= min && v <= max ? v : defaut; }
@@ -13,27 +13,31 @@
   function liste(v, max) { return Array.isArray(v) ? v.slice(0, max) : []; }
 
   /* RG-15 — Un fichier reçu est suspect : on n'en garde que ce qui est attendu, reconstruit champ par champ.
-     Rend { etat } ou { erreur, code }. */
+     Rend { etat, version } ou { erreur, code }. « version » : celle de l'outil qui a produit la sauvegarde, vide si elle est inconnue. */
   function relire(brut) {
     var d;
     try { d = JSON.parse(brut); } catch (e) { return { code: 'E-FICHIER-01', erreur: 'Ce fichier n’est pas une sauvegarde lisible.' }; }
     if (!d || d.outil !== 'planning-1607') return { code: 'E-FICHIER-02', erreur: 'Ce fichier ne vient pas de Planning 1607.' };
     var annee = nombre(d.annee, 2000, 2100, 0);
     if (!annee || !Array.isArray(d.services) || !d.services.length) return { code: 'E-FICHIER-03', erreur: 'La sauvegarde est incomplète : aucun service trouvé.' };
-    return { etat: { outil: 'planning-1607', annee: annee, nom: texte(d.nom, 120), demo: date(d.demo), services: liste(d.services, MAX.services).map(function (s) { return service(s || {}, annee); }) } };
+    var version = /^\d+\.\d+\.\d+$/.test(d.version) ? d.version : '';
+    return { version: version, etat: { outil: 'planning-1607', annee: annee, nom: texte(d.nom, 120), demo: date(d.demo), services: liste(d.services, MAX.services).map(function (s) { return service(s || {}, annee, compare(version || '0.0.0', '0.4.0') < 0); }) } };
   }
-  function service(s, annee) {
+  function compare(a, b) { var x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; }
+  function plagesLues(l) { return liste(l, 5).filter(function (p) { return Array.isArray(p) && nombre(p[0], 0, 24, -1) >= 0 && nombre(p[1], 0, 24, -1) > p[0]; }).map(function (p) { return [p[0], p[1]]; }); }
+  /* « ancien » : sauvegarde d'avant la 0.4.0. Le réglage des absences y était le forfait au départ : il est gardé, jamais changé en silence. */
+  function service(s, annee, ancien) {
     var postes = liste(s.postes, 8).map(function (p) { return { id: texte(p.id, 40), nom: texte(p.nom) }; }).filter(function (p) { return p.id; });
     if (!postes.length) postes = [{ id: 'p1', nom: 'Poste' }];
     var connu = function (id) { return !!C.parId(postes, id); };
     var creneaux = liste(s.creneaux, MAX.creneaux).map(function (c) {
-      var plages = liste(c.plages, 5).filter(function (p) { return Array.isArray(p) && nombre(p[0], 0, 24, -1) >= 0 && nombre(p[1], 0, 24, -1) > p[0]; }).map(function (p) { return [p[0], p[1]]; });
-      return { id: texte(c.id, 40), nom: texte(c.nom), poste: connu(c.poste) ? c.poste : postes[0].id, plages: plages, pause: !!c.pause };
+      return { id: texte(c.id, 40), nom: texte(c.nom), poste: connu(c.poste) ? c.poste : postes[0].id, plages: plagesLues(c.plages), pause: !!c.pause };
     }).filter(function (c) { return c.id && c.plages.length; });
     var agents = liste(s.agents, MAX.agents).map(function (a) {
       var r = { id: texte(a.id, 40), nom: texte(a.nom), postes: liste(a.postes, 8).filter(connu), quotite: nombre(a.quotite, 0, 100, 100), statut: Object.prototype.hasOwnProperty.call(C.STATUTS, a.statut) ? a.statut : 'fonctionnaire' };
       if (date(a.du)) r.du = a.du; if (date(a.au)) r.au = a.au;
       if (nombre(a.cible, 0, 3000, -1) >= 0) r.cible = a.cible;
+      if (nombre(a.conges, 0, 366, -1) >= 0) r.conges = a.conges;
       return r;
     }).filter(function (a) { return a.id; });
     var types = liste(s.types, MAX.types).map(function (t) {
@@ -51,13 +55,19 @@
       var b = k.split('|'); if (b.length !== 2 || !C.parId(agents, b[0]) || !date(b[1]) || n++ > MAX.exceptions) return;
       var v = s.exceptions[k]; exceptions[k] = C.parId(creneaux, v) ? v : '';
     });
+    var reels = {}; n = 0;
+    Object.keys(s.reels || {}).forEach(function (k) {
+      var b = k.split('|'), p = plagesLues(s.reels[k]); if (b.length !== 2 || !C.parId(agents, b[0]) || !date(b[1]) || !p.length || n++ > MAX.reels) return;
+      reels[k] = p;
+    });
+    var regle = s.options && s.options.absence;
     var seuils = {}; Object.keys(C.SEUILS).forEach(function (k) { seuils[k] = nombre(s.seuils && s.seuils[k], 0, 3000, C.SEUILS[k]); });
     return {
       id: texte(s.id, 40) || 's', nom: texte(s.nom) || 'Service', icone: ['vague', 'repere', 'cartable', 'feuille'].indexOf(s.icone) >= 0 ? s.icone : 'feuille',
-      postes: postes, creneaux: creneaux, agents: agents, types: types, seuils: seuils, options: { absence: s.options && s.options.absence === 'planning' ? 'planning' : 'forfait', fractionnement: !(s.options && s.options.fractionnement === false) }, exceptions: exceptions,
+      postes: postes, creneaux: creneaux, agents: agents, types: types, seuils: seuils, options: { absence: regle === 'planning' || regle === 'forfait' ? regle : ancien ? 'forfait' : 'planning', absencePrive: (ancien ? regle : s.options && s.options.absencePrive) === 'planning' ? 'planning' : 'moyenne', fractionnement: !(s.options && s.options.fractionnement === false) }, exceptions: exceptions, reels: reels,
       semaines: C.semainesDe(annee).map(function (x) { var v = s.semaines && s.semaines[x.i]; return C.parId(types, v) ? v : types[0].id; }),
-      fermes: liste(s.fermes, 366).filter(date), remis: date(s.remis),
-      journal: liste(s.journal, MAX.journal).filter(function (x) { return x && C.parId(agents, x.agent) && date(x.le) && date(x.du) && date(x.au); }).map(function (x) { return { le: x.le, agent: x.agent, du: x.du, au: x.au, avant: texte(x.avant, 160), apres: texte(x.apres, 160) }; }),
+      fermes: liste(s.fermes, 366).filter(date), verifiees: liste(s.verifiees, MAX.verifiees).filter(function (x) { return date(x) && C.jourSemaine(C.jourDe(x)) === 0; }), remis: date(s.remis),
+      journal: liste(s.journal, MAX.journal).filter(function (x) { return x && C.parId(agents, x.agent) && date(x.le) && date(x.du) && date(x.au); }).map(function (x) { var r = { le: x.le, agent: x.agent, du: x.du, au: x.au, avant: texte(x.avant, 160), apres: texte(x.apres, 160) }; if (nombre(x.preavis, 0, 400, -1) >= 0) r.preavis = x.preavis; return r; }),
       absences: liste(s.absences, MAX.absences).filter(function (a) { return a && C.parId(agents, a.agent) && date(a.du) && date(a.au) && a.du <= a.au; })
         .map(function (a) { return { agent: a.agent, du: a.du, au: a.au, motif: a.motif === 'conge' ? 'conge' : 'absence' }; })
     };
@@ -66,11 +76,11 @@
   /* RG-16 — L'export range tout en tables simples (une ligne d'en-tête, une valeur par case) : prêtes pour Excel ou une base Grist. */
   function tables(etat, aujourdhui) {
     var A = etat.annee, d1 = C.jourDe(A + '-01-01'), d2 = C.jourDe(A + '-12-31'), fer = C.feries(A);
-    var t = { Personnes: [['Service', 'Personne', 'Statut', 'Postes', 'Temps de travail (%)', 'Début', 'Fin', 'Heures à faire']], Creneaux: [['Service', 'Créneau', 'Poste', 'Horaires', 'Durée (h)', 'Pause incluse']],
+    var t = { Personnes: [['Service', 'Personne', 'Statut', 'Postes', 'Temps de travail (%)', 'Début', 'Fin', 'Heures à faire', 'Droits à congé (jours)']], Creneaux: [['Service', 'Créneau', 'Poste', 'Horaires', 'Durée (h)', 'Pause incluse']],
       Semaines_types: [['Service', 'Semaine type', 'Personne', 'Jour', 'Créneau']], Calendrier: [['Service', 'Lundi', 'Semaine', 'Semaine type']], Besoins: [['Service', 'Semaine type', 'Poste', 'Jour', 'De', 'À', 'Minimum']],
-      Absences: [['Service', 'Personne', 'Du', 'Au', 'Type']], Planning: [['Service', 'Personne', 'Date', 'Jour', 'Situation', 'Créneau', 'Horaires', 'Heures comptées', 'Corrigé', 'Jour férié']],
-      Compteurs: [['Service', 'Personne', 'Heures à faire', 'Heures prévues', 'Faites à ce jour', 'Écart', 'Dimanches travaillés', 'Jours fériés travaillés', 'Heures de dimanche', 'Heures de jour férié', 'Heures de nuit', 'Jours de congé posés', 'dont hors mai-octobre', 'Jours de fractionnement']],
-      Changements: [['Service', 'Personne', 'Noté le', 'Du', 'Au', 'Avant', 'Après']] };
+      Absences: [['Service', 'Personne', 'Du', 'Au', 'Type']], Planning: [['Service', 'Personne', 'Date', 'Jour', 'Situation', 'Créneau', 'Horaires', 'Heures comptées', 'Corrigé', 'Jour férié', 'Heures réelles saisies']],
+      Compteurs: [['Service', 'Personne', 'Heures à faire', 'Heures prévues', 'Prévues jusqu’à ce jour', 'dont vérifiées', 'Écart', 'Dimanches travaillés', 'Jours fériés travaillés', 'Heures de dimanche', 'Heures de jour férié', 'Heures de nuit', 'Jours de congé posés', 'dont hors mai-octobre', 'Jours de fractionnement', 'Valeur d’un jour (h)', 'Droits à congé (jours)', 'Congés à poser (jours)', 'Congés à reporter (jours)']],
+      Changements: [['Service', 'Personne', 'Noté le', 'Du', 'Au', 'Avant', 'Après', 'Jours de préavis']] };
     var SIT = { travail: 'Travail', conge: 'Congé', absence: 'Absence', ferme: 'Fermé' };
     etat.services.forEach(function (s) {
       var nomPoste = function (id) { return (C.parId(s.postes, id) || {}).nom || ''; }, nomC = function (id) { return (C.parId(s.creneaux, id) || {}).nom || ''; }, nomA = function (id) { return (C.parId(s.agents, id) || {}).nom || ''; };
@@ -81,18 +91,51 @@
       });
       C.semainesDe(A).forEach(function (x) { t.Calendrier.push([s.nom, { date: x.lundi }, x.num, (C.parId(s.types, s.semaines[x.i]) || {}).nom || '']); });
       s.absences.forEach(function (a) { t.Absences.push([s.nom, nomA(a.agent), { date: C.jourDe(a.du) }, { date: C.jourDe(a.au) }, a.motif === 'conge' ? 'Congé' : 'Absence']); });
-      (s.journal || []).forEach(function (x) { t.Changements.push([s.nom, nomA(x.agent), { date: C.jourDe(x.le) }, { date: C.jourDe(x.du) }, { date: C.jourDe(x.au) }, x.avant, x.apres]); });
+      (s.journal || []).forEach(function (x) { t.Changements.push([s.nom, nomA(x.agent), { date: C.jourDe(x.le) }, { date: C.jourDe(x.du) }, { date: C.jourDe(x.au) }, x.avant, x.apres, typeof x.preavis === 'number' ? x.preavis : '']); });
       s.agents.forEach(function (a) {
         var k = C.compteur(s, A, a, s.seuils, aujourdhui);
-        t.Personnes.push([s.nom, a.nom, C.STATUTS[a.statut] || C.STATUTS.fonctionnaire, a.postes.map(nomPoste).join(', '), a.quotite, a.du ? { date: C.jourDe(a.du) } : '', a.au ? { date: C.jourDe(a.au) } : '', k.cible]);
-        t.Compteurs.push([s.nom, a.nom, k.cible, k.prevu, k.fait, k.ecart, k.dimanches, k.feries, k.heuresDimanche, k.heuresFeries, k.heuresNuit, k.conges, k.congesHors, k.fractionnement]);
+        t.Personnes.push([s.nom, a.nom, C.STATUTS[a.statut] || C.STATUTS.fonctionnaire, a.postes.map(nomPoste).join(', '), a.quotite, a.du ? { date: C.jourDe(a.du) } : '', a.au ? { date: C.jourDe(a.au) } : '', k.cible, k.droitsConges]);
+        t.Compteurs.push([s.nom, a.nom, k.cible, k.prevu, k.passe, k.verifie, k.ecart, k.dimanches, k.feries, k.heuresDimanche, k.heuresFeries, k.heuresNuit, k.conges, k.congesHors, k.fractionnement, k.valeurJour, k.droitsConges, k.congesAPoser, k.congesReportes]);
         for (var j = d1; j <= d2; j++) {
           var f = C.affectation(s, A, a, j); if (!SIT[f.etat]) continue;
-          t.Planning.push([s.nom, a.nom, { date: j }, C.JOURS[C.jourSemaine(j)], SIT[f.etat], f.creneau ? f.creneau.nom : '', f.creneau ? C.ecrirePlages(f.creneau.plages) : '', C.heuresComptees(f, s, a, A), f.corrige ? 'Oui' : '', fer[j] || '']);
+          t.Planning.push([s.nom, a.nom, { date: j }, C.JOURS[C.jourSemaine(j)], SIT[f.etat], f.creneau ? f.creneau.nom : '', f.creneau ? C.ecrirePlages(f.creneau.plages) : '', C.heuresComptees(f, s, a, A), f.corrige ? 'Oui' : '', fer[j] || '', f.reel ? 'Oui' : '']);
         }
       });
     });
     return t;
+  }
+
+  /* RG-33 — Rouvrir une sauvegarde d'une version plus ancienne : rien n'est perdu, et ce que les règles corrigées changent est dit personne par personne.
+     L'ancien calcul (jusqu'à la 0.3.7) est refait ici : un jour de fractionnement valait 7 h selon le temps de travail ; quand un congé et une absence
+     se recouvraient, la première saisie l'emportait ; un congé posé un jour de fermeture ne comptait pas. */
+  function ancienCompteur(s, annee, a) {
+    var d1 = C.jourDe(annee + '-01-01'), d2 = C.jourDe(annee + '-12-31'), hors = 0, prevu = 0, memes = s.absences.filter(function (x) { return x.agent === a.id; });
+    for (var j = d1; j <= d2; j++) {
+      var iso = C.isoDe(j), premier = null; for (var i = 0; i < memes.length && !premier; i++) if (memes[i].du <= iso && memes[i].au >= iso) premier = memes[i];
+      var f = C.affectation(s, annee, a, j);
+      if (s.fermes.indexOf(iso) >= 0 || f.etat === 'hors') continue;
+      if (premier) f = { etat: premier.motif === 'conge' ? 'conge' : 'absence', creneau: f.creneau };
+      prevu += C.heuresComptees(f, s, a, annee);
+      var m = C.dateDe(j).getUTCMonth(); if (f.etat === 'conge' && f.creneau && (m < 4 || m > 9)) hors++;
+    }
+    var jours = a.statut !== 'prive' && s.options.fractionnement ? C.joursFractionnement(hors) : 0, cible = typeof a.cible === 'number' ? a.cible : Math.round((C.cibleCalculee(a, annee, s.seuils.annuel) - jours * 7 * a.quotite / 100) * 10) / 10;
+    return { cible: cible, prevu: prevu, fractionnement: jours };
+  }
+  function evolutions(etat, version) {
+    if (version && compare(version, '0.4.0') >= 0) return null;
+    var r = { personnes: [], forfait: [] };
+    etat.services.forEach(function (s, i) {
+      if (s.options.absence === 'forfait' && s.agents.some(function (a) { return a.statut !== 'prive'; })) r.forfait.push(i);
+      s.agents.forEach(function (a) {
+        var avant = ancienCompteur(s, etat.annee, a), k = C.compteur(s, etat.annee, a, s.seuils, 0), pourquoi = [];
+        var dc = Math.round((k.cible - avant.cible) * 100) / 100, dp = Math.round((k.prevu - avant.prevu) * 100) / 100;
+        if (Math.abs(dc) < 0.05 && Math.abs(dp) < 0.05) return;
+        if (Math.abs(dc) >= 0.05) pourquoi.push(k.fractionnement !== avant.fractionnement ? 'le nombre de jours de fractionnement passe de ' + avant.fractionnement + ' à ' + k.fractionnement : (k.fractionnement > 1 ? 'un jour de fractionnement vaut maintenant ' : 'le jour de fractionnement vaut maintenant ') + C.duree(k.valeurJour) + ', et non ' + C.duree(7 * a.quotite / 100));
+        if (Math.abs(dp) >= 0.05) pourquoi.push('une absence l’emporte maintenant sur le congé posé aux mêmes dates');
+        r.personnes.push({ service: s.nom, nom: a.nom, cibleAvant: avant.cible, cible: k.cible, prevuAvant: avant.prevu, prevu: k.prevu, pourquoi: pourquoi });
+      });
+    });
+    return r;
   }
 
   /* ---------- Classeur .xlsx minimal (zip sans compression, aucune bibliothèque) ---------- */
@@ -141,5 +184,5 @@
     tout.forEach(function (m) { r.set(m, p); p += m.length; });
     return r;
   }
-  return { relire: relire, tables: tables, classeur: classeur, archive: zip };
+  return { relire: relire, compare: compare, evolutions: evolutions, ancienCompteur: ancienCompteur, tables: tables, classeur: classeur, archive: zip };
 });
