@@ -52,3 +52,17 @@ test('RG-15 : heures réelles, semaines vérifiées, droits et préavis sont rel
   const s = F.relire(JSON.stringify(d)).etat.services[0];
   assert.deepEqual(s.reels, D.services[0].reels); assert.deepEqual(s.verifiees, D.services[0].verifiees); assert.equal(s.agents[0].conges, 27.5); assert.equal(s.agents[1].conges, undefined); assert.deepEqual(s.journal, D.services[0].journal);
 });
+test('RG-34 : la délibération se garde, se nettoie, et ne change aucun calcul', () => {
+  const d = copie(D); assert.deepEqual(F.relire(JSON.stringify(d)).etat.services[0].deliberation, D.services[0].deliberation); assert.equal(F.relire(JSON.stringify(d)).etat.services[1].deliberation, null);
+  d.services[0].deliberation = { nature: '<b>', le: '2025-12-11', avis: 'hier', titre: 'T'.repeat(500), lieu: 7, points: { absence: 'fixe', preavis: 'peut-être', inconnu: 'fixe', constructor: 'fixe' } };
+  const n = F.relire(JSON.stringify(d)).etat.services[0].deliberation; assert.deepEqual([n.nature, n.avis, n.titre.length, n.lieu, n.points], ['deliberation', '', 160, '', { absence: 'fixe' }]);
+  d.services[0].deliberation = { le: 'demain' }; const r = F.relire(JSON.stringify(d)).etat.services[0]; assert.equal(r.deliberation, null);
+  r.agents.forEach((a, k) => assert.deepEqual(C.compteur(r, 2027, a, r.seuils, AUJ), C.compteur(D.services[0], 2027, D.services[0].agents[k], D.services[0].seuils, AUJ)));
+  const avant = copie(D); avant.version = '0.4.0'; avant.services.forEach(s => delete s.deliberation); const v = F.relire(JSON.stringify(avant)); assert.equal(F.evolutions(v.etat, '0.4.0'), null); assert.equal(v.etat.services[0].deliberation, null); // un planning de la 0.4.0 s'ouvre sans rien demander
+});
+test('RG-34 : un forfait, ou moins de 1 607 heures, se signale tant que le texte ne le prévoit pas', () => {
+  const s = copie(D.services[1]), v = () => C.points(s).filter(p => p.aVerifier).map(p => p.cle); assert.deepEqual(v(), []); s.options.absence = 'forfait'; s.seuils.annuel = 1580; assert.deepEqual(v(), ['absence', 'sous']);
+  s.deliberation = { nature: 'deliberation', le: '2026-03-12', points: { absence: 'fixe', sous: 'sans' } }; assert.deepEqual(v(), ['sous']); s.deliberation.points.sous = 'fixe'; assert.deepEqual(v(), []);
+  s.deliberation = null; s.agents.forEach(a => { a.statut = 'prive'; }); assert.deepEqual(v(), ['sous']); // en droit privé, le forfait n'est pas employé
+  const t = F.tables({ annee: 2027, services: [D.services[0], D.services[1]] }, AUJ).Deliberations; assert.equal(t.length, 1 + C.POINTS.length); assert.deepEqual(t.slice(1).map(l => l[7]), ['Fixé', 'Fixé', 'Fixé', 'Fixé', 'Pas encore', 'Pas encore', 'Sans objet']);
+});

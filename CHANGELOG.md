@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.5.0 — 2027-01-01
+**La délibération a sa place.** Elle autorise le temps annualisé, et fixe ce que les textes laissent à décider ([décret n° 2001-623, article 4](https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000043498472)).
+- **« Réglages », « Règles de calcul »** : noter sa date, l'avis du comité social territorial, et où la lire. En droit privé, c'est l'accord collectif.
+- **Sept points, un par un** : fixé, pas encore, sans objet. En face, ce que l'outil compte vraiment.
+- **Un écart se voit** : un forfait d'absence, ou moins de 1 607 heures, que la délibération ne prévoit pas.
+- **Sur la fiche de chacun** : quel texte fixe ses règles, et où le lire.
+- **Aucun calcul ne change.** Un planning de la 0.4.0 se rouvre tel quel ; la délibération y est à noter.
+- **Connu** : l'outil garde l'adresse du texte, pas le fichier. Pour joindre le PDF, prendre [la version Grist](https://github.com/SandrineAnne/Construire-base-Grist-avec-un-LLM/tree/main/bases/planning-annualise).
+
 ## 0.4.0 — 2027-01-01
 Les règles ont été relues avec la jurisprudence, les réponses ministérielles, les rapports des chambres régionales des comptes et les guides des centres de gestion. **Quatre points changent.** Un planning déjà commencé se rouvre entier : l'outil dit, personne par personne, ce que cela change.
 - **Jour de fractionnement** : il vaut une journée de la personne, et non 7 h multipliées par son temps de travail (Conseil d'État, 4 décembre 2023, n° 457244). À 80 % en quatre journées entières, l'outil retirait 5 h 36 au lieu de 7 h.

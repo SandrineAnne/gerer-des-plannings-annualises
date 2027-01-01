@@ -81,6 +81,8 @@ La fiche d'une personne ne contient rien sur les autres.
 | **Où sont les données** | Dans un fichier, sur l'ordinateur | Dans la base de la collectivité |
 | **Installer** | Décompresser, double-cliquer | Importer le modèle |
 | **Internet** | Inutile | Nécessaire |
+| **Un planning Excel existe déjà** | On colle la liste des personnes ; les semaines se recréent | Une page lit la grille et remplit l'année |
+| **La délibération** | Son adresse, et ce qu'elle fixe | La même chose, avec le PDF |
 
 Les deux donnent les mêmes heures : sur cinq plannings d'essai, 34 898 valeurs comparées, aucun écart. On ne passe pas encore de l'une à l'autre d'un clic.
 
@@ -88,11 +90,15 @@ Les deux donnent les mêmes heures : sur cinq plannings d'essai, 34 898 valeurs 
 
 Durée du jour et de la semaine, pause, repos, moyenne sur douze semaines, congés, fractionnement, préavis : chaque règle a son texte, relu sur Légifrance le 1er janvier 2027. **Fonctionnaire, contractuel public ou droit privé : l'outil fait la différence.** Les seuils se changent dans « Réglages ». Un an sans relecture, et l'outil le dit à l'écran ; un [robot](https://sandrineanne.github.io/fraicheur-des-outils/) prévient avant.
 
+La délibération se note à côté de ces règles. En face de chaque point, ce que l'outil compte vraiment : un écart se voit, et ce qui reste à décider aussi.
+
+![La délibération du 11 décembre 2025, inventée : sept points avec trois réponses possibles, « Fixé », « Pas encore », « Sans objet ». Il en reste deux à décider, les heures en plus et le préavis](images/deliberation.webp)
+
 **[Toutes les règles, leurs textes, et ce qui reste un choix de l'outil →](REGLES.md)**
 
 ## Ce qu'il faut savoir avant de s'en servir
 
-- **La délibération d'abord.** Elle fixe le temps annualisé, les bornes horaires la façon de compter une absence, le préavis. L'outil vient après, il ne la remplace pas.
+- **La délibération d'abord.** Elle fixe le temps annualisé, les bornes horaires, la façon de compter une absence, le préavis. L'outil vient après, il ne la remplace pas. Elle se note dans « Réglages » : ce qu'elle fixe, ce qui reste à décider, et où l'équipe peut la lire.
 - **Un prénom ou un numéro, jamais de nom de famille.** L'outil le refuse. Cela reste une donnée personnelle dès qu'on reconnaît quelqu'un : prévenir l'équipe, et demander l'avis du délégué à la protection des données.
 - **Jamais de motif d'absence.** Il n'est pas demandé.
 - **Rien n'est envoyé.** L'outil n'appelle aucune adresse, et le navigateur bloque toute connexion.

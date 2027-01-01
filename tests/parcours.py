@@ -53,6 +53,13 @@ def parcours(p, nom):
     # ajouter puis retirer un agent
     pg.click('[data-cle=navsemaine]'); pg.click('[data-cle=agent0]'); assert pg.input_value('#g-nom') == 'Agent 13'; pg.select_option('#g-comme', label='La même que Agent 1'); pg.click('.fen button:has-text("Ajouter")'); assert pg.locator('tr:has(button.lien:text-is("Agent 13")) .case.travail').count() == 5, pg.locator('tr:has(button.lien:text-is("Agent 13")) .case.travail').count()
     pg.click('[data-cle="agent-"]'); pg.click('.fen button[aria-label="Retirer Agent 13"]'); assert pg.locator('button.lien:text-is("Agent 13")').count() == 0; print('  ajout et retrait :', T('.messages').replace('\n', ' '))
+    # la délibération : lue dans la démonstration, notée pour l'office de tourisme, copiée, dite sur la fiche
+    pg.click('[data-cle=navreglages]'); pg.click('[data-cle=sgregles]'); assert '2 points à décider' in T('.delib-reste').replace('\u00a0', ' ') and pg.evaluate(CONTRASTE) == []; pg.click('[data-cle=dl-preavisfixe]'); assert '1 point à décider' in T('.delib-reste').replace('\u00a0', ' ')
+    pg.click('[data-cle=sv1]'); assert 'Pas encore notée' in T('.delib-vide'); pg.click('[data-cle=dl-plus]'); pg.click('[data-cle=dl-ok]'); assert 'Il manque la date' in T('.fen .faux'); pg.fill('#dl-le', '2026-03-12'); pg.fill('#dl-avis', '2026-04-12'); pg.click('[data-cle=dl-ok]'); assert 'avant le vote' in T('.fen .faux')
+    pg.fill('#dl-avis', '2026-02-12'); pg.fill('#dl-lieu', 'javascript:alert(1)'); pg.click('[data-cle=dl-ok]'); assert '12 mars 2026' in T('.bloc') and not pg.locator('.bloc a[href^=javascript]').count(); pg.select_option('#o-abs', 'forfait'); assert 'la délibération doit le prévoir' in T('.points'); pg.click('[data-cle=dl-absencefixe]'); assert not pg.locator('.a-verifier').count()
+    pg.click('[data-cle=navpersonne]'); assert 'Délibération du 12 mars 2026' in T('.texte-fixe'); pg.click('[data-cle=sv2]'); assert 'la demander au service' in T('.texte-fixe'); pg.click('[data-cle=sv1]')
+    for _ in range(3): pg.click('#b-annuler')
+    assert pg.evaluate('P.etat.services[1].deliberation') is None; pg.click('#b-annuler'); pg.click('[data-cle=sv0]'); pg.click('[data-cle=navsemaine]'); print('  délibération : notée, comparée, dite sur la fiche, annulée')
     # enregistrer, créer un planning, rouvrir
     with pg.expect_download() as d: pg.click('#b-enregistrer')
     sauve = SORTIE / 's.json'; d.value.save_as(sauve); avant = pg.evaluate('P.etat.services')
@@ -61,7 +68,7 @@ def parcours(p, nom):
     pg.locator('button.case').nth(7).click(); pg.select_option('#f-comme', index=1); assert pg.evaluate("Object.values(P.etat.services[0].types[0].grille)[1].filter(Boolean).length") == 5
     for e in ECRANS: pg.click(f'[data-cle=nav{e}]')
     pg.click('[data-cle=navsemaine]'); assert 'non contrôlé' in T('.regler h2') and pg.locator('main img').count() == 0; print('  création :', T('h1'), '|', T('.regler h2'))
-    pg.set_input_files('#fichier', str(sauve)); pg.wait_for_timeout(400); N = lambda s: [dict(x, creneaux=[dict(c, pause=bool(c.get('pause'))) for c in x['creneaux']], remis=x.get('remis', ''), reels=x.get('reels', {}), journal=x.get('journal', [])) for x in s]; assert N(pg.evaluate('P.etat.services')) == N(avant); assert T('#b-enregistrer') == 'Enregistrer'; print('  sauvegarde relue à l’identique')
+    pg.set_input_files('#fichier', str(sauve)); pg.wait_for_timeout(400); N = lambda s: [dict(x, creneaux=[dict(c, pause=bool(c.get('pause'))) for c in x['creneaux']], remis=x.get('remis', ''), reels=x.get('reels', {}), journal=x.get('journal', []), deliberation=x.get('deliberation')) for x in s]; assert N(pg.evaluate('P.etat.services')) == N(avant); assert T('#b-enregistrer') == 'Enregistrer'; print('  sauvegarde relue à l’identique')
     pg.set_input_files('#fichier', files=[{'name': 'x.json', 'mimeType': 'application/json', 'buffer': b'<b>'}]); pg.wait_for_timeout(150); assert 'E-FICHIER-01' in T('.messages')
     with pg.expect_download() as d: pg.click('#b-excel')
     d.value.save_as(SORTIE / 'e.xlsx')

@@ -51,13 +51,14 @@ Textes relus sur Légifrance le **1er janvier 2027**. Aucun juriste n'a relu cet
 | RG-26 | Le fichier remis à une personne ne contient que ses données, sans script ni lien. |
 | RG-15 | Une sauvegarde rouverte est vérifiée champ par champ ; un fichier étranger est refusé. |
 | RG-33 | Un planning enregistré avec une version plus ancienne se rouvre entier. L'outil dit, personne par personne, ce que les règles corrigées changent ; un réglage choisi n'est jamais modifié sans accord. |
+| RG-34 | La délibération, ou l'accord en droit privé, se note pour chaque service : date, avis du comité, adresse, et sept points « fixé », « pas encore » ou « sans objet ». L'outil ne la lit pas. Il met ses valeurs en face, et signale un forfait d'absence ou une durée sous 1 607 heures que le texte ne prévoit pas. La fiche de chacun dit quel texte fixe ses règles |
 | RG-16 | L'export Excel range tout en tables simples, prêtes pour une base Grist. |
 
 ## Ce qui dépend du statut
 | Sujet | Fonctionnaire | Contractuel public | Droit privé (office en EPIC ou association) |
 |---|---|---|---|
 | Durées, repos | Décret n° 2000-815 | Identique (décret n° 2001-623, art. 1) | Code du travail : mêmes 10, 11, 44 et 48 h ; pas de règle des 12 h |
-| Annualisation | Délibération après avis du comité social territorial | Identique | Accord collectif (L3121-44) ; accord de branche de 1999 : 8 mois au plus, 42 h au plus, hors CDD |
+| Annualisation | Délibération après avis du comité social territorial ([décret n° 2001-623, article 4](https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000043498472)) | Identique | Accord collectif (L3121-44) ; accord de branche de 1999 : 8 mois au plus, 42 h au plus, hors CDD |
 | Congés, fractionnement | Décret n° 85-1250 | Identique (décret n° 88-145, art. 5) | Code du travail, L3141-23 : autres seuils |
 | Heures supplémentaires | Catégories B et C, 25 h par mois au plus, repos ou paiement (décret n° 2002-60) | Identique à niveau égal, sauf régime semblable au contrat | Code du travail et accord |
 | Dimanche, jour férié ordinaires | Délibération | Délibération | Convention n° 1909, article 14 |

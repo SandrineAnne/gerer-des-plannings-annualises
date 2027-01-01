@@ -60,6 +60,11 @@
       var b = k.split('|'), p = plagesLues(s.reels[k]); if (b.length !== 2 || !C.parId(agents, b[0]) || !date(b[1]) || !p.length || n++ > MAX.reels) return;
       reels[k] = p;
     });
+    var d = s.deliberation, deliberation = null;
+    if (d && typeof d === 'object' && date(d.le)) {
+      deliberation = { nature: d.nature === 'accord' ? 'accord' : 'deliberation', le: d.le, avis: date(d.avis), titre: texte(d.titre, 160), lieu: texte(d.lieu, 300), points: {} };
+      C.POINTS.forEach(function (p) { var v = d.points && Object.prototype.hasOwnProperty.call(d.points, p[0]) && d.points[p[0]]; if (v === 'fixe' || v === 'sans') deliberation.points[p[0]] = v; });
+    }
     var regle = s.options && s.options.absence;
     var seuils = {}; Object.keys(C.SEUILS).forEach(function (k) { seuils[k] = nombre(s.seuils && s.seuils[k], 0, 3000, C.SEUILS[k]); });
     return {
@@ -69,7 +74,8 @@
       fermes: liste(s.fermes, 366).filter(date), verifiees: liste(s.verifiees, MAX.verifiees).filter(function (x) { return date(x) && C.jourSemaine(C.jourDe(x)) === 0; }), remis: date(s.remis),
       journal: liste(s.journal, MAX.journal).filter(function (x) { return x && C.parId(agents, x.agent) && date(x.le) && date(x.du) && date(x.au); }).map(function (x) { var r = { le: x.le, agent: x.agent, du: x.du, au: x.au, avant: texte(x.avant, 160), apres: texte(x.apres, 160) }; if (nombre(x.preavis, 0, 400, -1) >= 0) r.preavis = x.preavis; return r; }),
       absences: liste(s.absences, MAX.absences).filter(function (a) { return a && C.parId(agents, a.agent) && date(a.du) && date(a.au) && a.du <= a.au; })
-        .map(function (a) { return { agent: a.agent, du: a.du, au: a.au, motif: a.motif === 'conge' ? 'conge' : 'absence' }; })
+        .map(function (a) { return { agent: a.agent, du: a.du, au: a.au, motif: a.motif === 'conge' ? 'conge' : 'absence' }; }),
+      deliberation: deliberation
     };
   }
 
@@ -80,10 +86,12 @@
       Semaines_types: [['Service', 'Semaine type', 'Personne', 'Jour', 'Créneau']], Calendrier: [['Service', 'Lundi', 'Semaine', 'Semaine type']], Besoins: [['Service', 'Semaine type', 'Poste', 'Jour', 'De', 'À', 'Minimum']],
       Absences: [['Service', 'Personne', 'Du', 'Au', 'Type']], Planning: [['Service', 'Personne', 'Date', 'Jour', 'Situation', 'Créneau', 'Horaires', 'Heures comptées', 'Corrigé', 'Jour férié', 'Heures réelles saisies']],
       Compteurs: [['Service', 'Personne', 'Heures à faire', 'Heures prévues', 'Prévues jusqu’à ce jour', 'dont vérifiées', 'Écart', 'Dimanches travaillés', 'Jours fériés travaillés', 'Heures de dimanche', 'Heures de jour férié', 'Heures de nuit', 'Jours de congé posés', 'dont hors mai-octobre', 'Jours de fractionnement', 'Valeur d’un jour (h)', 'Droits à congé (jours)', 'Congés à poser (jours)', 'Congés à reporter (jours)']],
-      Changements: [['Service', 'Personne', 'Noté le', 'Du', 'Au', 'Avant', 'Après', 'Jours de préavis']] };
+      Changements: [['Service', 'Personne', 'Noté le', 'Du', 'Au', 'Avant', 'Après', 'Jours de préavis']],
+      Deliberations: [['Service', 'Nature', 'Date', 'Avis du comité', 'Titre', 'Où la lire', 'Point', 'État']] };
     var SIT = { travail: 'Travail', conge: 'Congé', absence: 'Absence', ferme: 'Fermé' };
     etat.services.forEach(function (s) {
       var nomPoste = function (id) { return (C.parId(s.postes, id) || {}).nom || ''; }, nomC = function (id) { return (C.parId(s.creneaux, id) || {}).nom || ''; }, nomA = function (id) { return (C.parId(s.agents, id) || {}).nom || ''; };
+      if (s.deliberation) C.points(s).forEach(function (p) { var d = s.deliberation; t.Deliberations.push([s.nom, C.nommerTexte(d), { date: C.jourDe(d.le) }, d.avis ? { date: C.jourDe(d.avis) } : '', d.titre, d.lieu, p.nom, { fixe: 'Fixé', sans: 'Sans objet' }[p.etat] || 'Pas encore']); });
       s.creneaux.forEach(function (c) { t.Creneaux.push([s.nom, c.nom, nomPoste(c.poste), C.ecrirePlages(c.plages), C.heuresCreneau(c), c.pause ? 'Oui' : 'Non']); });
       s.types.forEach(function (ty) {
         ty.besoins.forEach(function (b) { b.jours.forEach(function (j) { t.Besoins.push([s.nom, ty.nom, nomPoste(b.poste), C.JOURS[j], C.heure(b.de), C.heure(b.a), b.mini]); }); });

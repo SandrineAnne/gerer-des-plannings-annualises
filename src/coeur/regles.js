@@ -1,5 +1,5 @@
 /* Planning 1607 — cœur métier.
-   Aucun écran, aucun fichier, aucun réseau : seulement les règles de REGLES.md (RG-01 à RG-32).
+   Aucun écran, aucun fichier, aucun réseau : seulement les règles de REGLES.md (RG-01 à RG-34).
    Les dates sont des numéros de jour (nombre de jours depuis le 1er janvier 1970, en UTC) :
    ainsi un changement d'heure ne décale jamais un planning. Les heures sont des nombres décimaux (8.5 = 8h30). */
 (function (racine, fabrique) {
@@ -23,6 +23,16 @@
   };
   /* Statuts. Fonctionnaires et contractuels de droit public ont les mêmes durées, repos et congés
      (décret n° 2001-623 art. 1 ; décret n° 88-145 art. 5). Le droit privé (EPIC, association) suit le code du travail et sa convention. */
+  /* RG-34 — La délibération (ou l'accord, en droit privé) qui fixe le temps de travail du service, et les sept points qu'elle fixe ou laisse à décider.
+     L'outil ne la lit pas : il met ses propres valeurs en face, et signale celles qui s'écartent de la règle commune sans que le texte le prévoie. */
+  var POINTS = [['cycles', 'Cycles et bornes', 'Quels services travaillent à l’année, les heures au plus, les repos, les pauses.'], ['absence', 'Heures d’une absence', 'Les heures prévues ce jour-là, ou un forfait.'], ['conges', 'Période de congés', 'Une période imposée s’écrit, et ne prend pas tous les congés.'],
+    ['dimanches', 'Dimanches, fériés, nuits', 'Ce qu’ils donnent en plus, ou rien.'], ['plus', 'Heures en plus', 'Qui les demande, récupérées ou payées.'], ['preavis', 'Préavis d’un changement', 'Combien de jours avant, et en urgence.'], ['sous', 'Durée sous 1 607 heures', 'Seulement pour des contraintes réelles, poste par poste.']];
+  function points(service) {
+    var d = service.deliberation, p = (d && d.points) || {}, o = service.seuils || SEUILS, publics = service.agents.some(function (a) { return a.statut !== 'prive'; });
+    var ecart = { absence: publics && service.options && service.options.absence === 'forfait', sous: o.annuel < 1607 };
+    return POINTS.map(function (x) { var e = p[x[0]] || ''; return { cle: x[0], nom: x[1], sens: x[2], etat: e, aVerifier: !!ecart[x[0]] && e !== 'fixe' }; });
+  }
+  function nommerTexte(d) { return d && d.le ? (d.nature === 'accord' ? 'Accord collectif' : 'Délibération') : ''; }
   var STATUTS = { fonctionnaire: 'Fonctionnaire', contractuel: 'Contractuel public', prive: 'Droit privé' };
   function estPrive(agent) { return agent.statut === 'prive'; }
   function option(service, cle, defaut) { return service.options && service.options[cle] !== undefined ? service.options[cle] : defaut; }
@@ -536,7 +546,7 @@
   }
 
   return {
-    JOURS: JOURS, MOIS: MOIS, SEUILS: SEUILS, TEXTES_LUS_LE: TEXTES_LUS_LE, STATUTS: STATUTS, option: option, joursFractionnement: joursFractionnement, droitsConges: droitsConges, joursParSemaine: joursParSemaine, annonce: annonce, preavisDe: preavisDe, regleAbsence: regleAbsence, nombre: nombre, heuresNuit: heuresNuit, journeeMoyenne: journeeMoyenne, PAS: PAS,
+    JOURS: JOURS, MOIS: MOIS, POINTS: POINTS, points: points, nommerTexte: nommerTexte, SEUILS: SEUILS, TEXTES_LUS_LE: TEXTES_LUS_LE, STATUTS: STATUTS, option: option, joursFractionnement: joursFractionnement, droitsConges: droitsConges, joursParSemaine: joursParSemaine, annonce: annonce, preavisDe: preavisDe, regleAbsence: regleAbsence, nombre: nombre, heuresNuit: heuresNuit, journeeMoyenne: journeeMoyenne, PAS: PAS,
     jourDe: jourDe, isoDe: isoDe, dateDe: dateDe, jourSemaine: jourSemaine, lundiDe: lundiDe, anneeDe: anneeDe, semainesDe: semainesDe, feries: feries,
     heure: heure, duree: duree, lirePlages: lirePlages, ecrirePlages: ecrirePlages, parId: parId,
     heuresCreneau: heuresCreneau, debutDe: debutDe, finDe: finDe, typeDeSemaine: typeDeSemaine, affectation: affectation,

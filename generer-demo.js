@@ -29,7 +29,8 @@ const aqua = {
     { id: 'ea', nom: 'Été A', teinte: 4, h: 41, hSaison: 31, besoins: [be('surv', T7, 10, 20, 2), be('surv', T7, 14, 19, 3), be('acc', T7, 10, 20, 1)] },
     { id: 'eb', nom: 'Été B', teinte: 5, h: 41, hSaison: 31, comme: 'ea' },
     { id: 'vi', nom: 'Vidange', teinte: 6, h: 28, besoins: [], seul: 'tec' }],
-  fermes: ['2027-01-01', '2027-05-01', '2027-11-01', '2027-12-25'], absences: [], exceptions: {}
+  fermes: ['2027-01-01', '2027-05-01', '2027-11-01', '2027-12-25'], absences: [], exceptions: {},
+  deliberation: { nature: 'deliberation', le: '2025-12-11', avis: '2025-11-20', titre: 'Temps de travail des services annualisés', lieu: 'https://exemple.fr/deliberation-temps-de-travail', points: { cycles: 'fixe', absence: 'fixe', conges: 'fixe', dimanches: 'fixe', sous: 'sans' } }
 };
 const tour = {
   id: 'tour', nom: 'Office de tourisme', icone: 'repere',
